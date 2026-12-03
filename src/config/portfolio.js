@@ -18,33 +18,73 @@ export const portfolioData = {
   projects: [
     {
       id: 1,
-      title: 'Smart Assignment System',
-      description: 'A full-stack assignment management platform enabling students to submit assignments and teachers to evaluate them. Features JWT-based auth with role-based access, file uploads for PDF/DOCX submissions, and RESTful API design.',
-      techStack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'JWT Auth', 'Tailwind CSS'],
-      formula: 'Re·Nd·Ex·Mg·JWT·TW',
-      github: 'https://github.com/neoquantx', // TODO: Replace with actual repo URL e.g. 'https://github.com/neoquantx/smart-assignment-system'
-      live: null, // TODO: Add live URL once deployed e.g. 'https://smart-assign.vercel.app'
-      category: 'fullstack'
+      title: 'SyncSocio',
+      description: 'An autonomous AI marketing agency for every business — content planning, AI-generated creatives, auto-publishing to Instagram and Facebook, DM automation and lead generation with billing, all from one dashboard.',
+      techStack: ['React + Vite', 'Node.js + Express', 'Python FastAPI', 'AI Agents', 'Auto-Publishing', 'Docker'],
+      formula: 'Re·Nd·Py·AI·Pub·Dk',
+      github: 'https://github.com/deltay-deltax/SyncSocio---Autonomous-Digital-Marketing-for-Every-Business',
+      live: 'https://syncsocio.com',
+      year: '2026',
+      status: 'Live',
+      featured: true,
+      outcome: 'One dashboard replaces a small marketing team for local businesses.',
+      problem: 'Small businesses cannot hire an agency, yet need consistent social content, replies and leads every week.',
+      built: ['4-service system: React dashboard + admin, Express API, Python FastAPI agents', 'Agents plan content, generate creatives, schedule and auto-publish', 'DM automation + lead capture with billing wired in'],
+      proof: ['Live product at syncsocio.com', 'Publishes to Instagram + Facebook from one queue', '2nd place, Think Build Showcase 2026 (CMRIT)'],
+      simLabel: 'Try the campaign demo',
+      preview: 'https://syncsocio.com',
+      category: 'ai agency'
     },
     {
       id: 2,
-      title: "Banker's Algorithm Simulator",
-      description: 'An interactive web-based simulator demonstrating deadlock avoidance in operating systems. Features dynamic matrix generation for Allocation, Max, Need, and Total Resources with real-time input validation and visual safe/unsafe status indicators.',
-      techStack: ['HTML5', 'CSS3', 'JavaScript', 'DOM Manipulation', 'Algorithm Viz'],
-      formula: 'H5·C3·JS·DOM·Algo',
-      github: 'https://github.com/neoquantx', // TODO: Replace with actual repo URL
-      live: null, // TODO: Add live URL once deployed
-      category: 'frontend'
+      title: 'Payment Checkout Agent',
+      description: 'A bounded, explainable AI checkout agent with dynamic negotiation and hard guardrails. Every decision returns a human-readable reason, writes to an audit log first, and external agents can transact via MCP.',
+      techStack: ['Python', 'Gemini 2.5', 'MCP Server', 'Guardrails', 'Audit Log', 'Agentic Commerce'],
+      formula: 'Py·Ge·MCP·Grd·Log·Ag',
+      github: 'https://github.com/neoquantx/Razorpay_buildathon',
+      live: null,
+      year: '2026',
+      status: 'Open source',
+      outcome: 'An AI seller that can negotiate — and can be stopped, audited and overruled.',
+      problem: 'Checkout agents that can spend money need hard limits, reasons for every decision, and an instant off-switch.',
+      built: ['Gemini agent loop with bounded tools — it never calls payments directly', 'Policy engine: Rs.2000 cap, negotiation floor, confirm band, revocation flag', 'MCP server so external agents (e.g. Claude Desktop) can browse and buy'],
+      proof: ['Every decision writes a reason + audit line before payment', 'Price-tamper check blocks manipulated amounts', 'Try it: type faildemo in the demo to see graceful failure'],
+      simLabel: 'Try the checkout demo',
+      category: 'ai agents'
     },
     {
       id: 3,
-      title: 'Abhiyan Education Consultancy',
-      description: 'A comprehensive web application for education consultancy to streamline student admissions, information management, and service delivery. Built with Firebase for scalable real-time database operations, authentication, and lead management.',
-      techStack: ['HTML5', 'CSS3', 'JavaScript', 'Firebase', 'Authentication'],
-      formula: 'H5·C3·JS·🔥·Auth',
-      github: 'https://github.com/neoquantx', // TODO: Replace with actual repo URL
-      live: null, // TODO: Add live URL once deployed
-      category: 'fullstack'
+      title: 'Simmer — Fridge to Recipe',
+      description: 'Snap your fridge, get exactly 3 home-kitchen recipes ranked by fewest extra items to buy. One local model reads the photo and writes the recipes — photos never leave your machine. Try 3 meals free, then Rs.99/year.',
+      techStack: ['React PWA', 'FastAPI', 'Ollama Gemma 3 4B', 'MongoDB Atlas', 'Camera API', 'Recipe Box'],
+      formula: 'PWA·FAp·Ge·Mg·Cam·Bx',
+      github: 'https://github.com/neoquantx/simmer',
+      live: null,
+      year: '2026',
+      status: 'Open source',
+      outcome: 'Dinner decided from what is already in the fridge — in one photo.',
+      problem: 'The daily "what should we eat?" needs an answer based on actual ingredients, with almost no extra shopping.',
+      built: ['React PWA + FastAPI; one local Gemma 3 4B model reads the photo and writes recipes', 'Exactly 3 recipes, ranked by fewest extra items to buy', 'Pantry memory, meal slots and a recipe box — no account needed'],
+      proof: ['Fridge photos never go to a paid API (runs on Ollama)', 'Free trial counted server-side: 3 meals, then Rs.99/year', 'Photo check rejects non-food images instead of inventing groceries'],
+      simLabel: 'Try the recipe demo',
+      category: 'ai product'
+    },
+    {
+      id: 4,
+      title: 'RoastMyResume',
+      description: 'Brutally honest AI career coach — Gen-Z roast, 4-second recruiter test, 0-100 rejection-risk score, JD match with missing-keyword gaps, one-click AI rewrite and interview-question prediction.',
+      techStack: ['Python', 'Streamlit', 'Ollama Llama 3.2', 'ATS Parser', 'Plotly Charts', 'JD Match'],
+      formula: 'Py·St·Ll·ATS·Pl·JD',
+      github: 'https://github.com/neoquantx/RoastMyResume',
+      live: null,
+      year: '2026',
+      status: 'Open source',
+      outcome: 'The honest feedback a friend will not give — with the fix attached.',
+      problem: 'Candidates get polite, useless resume feedback while recruiters decide in about 4 seconds.',
+      built: ['Streamlit app on local Ollama Llama 3.2 — resumes stay on the machine', 'Roast, 4-second test, 0-100 rejection-risk score and JD keyword gaps', 'AI rewrite per section plus predicted interview questions'],
+      proof: ['Section-by-section scores with Plotly charts', 'JD match shows the exact missing ATS keywords', 'Optional voice roast (ElevenLabs TTS)'],
+      simLabel: 'Try the roast demo',
+      category: 'ai tool'
     }
   ],
   skills: [
