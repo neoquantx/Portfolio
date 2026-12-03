@@ -308,3 +308,24 @@ html {
 :root .text-glow {
   text-shadow: 0 0 20px rgba(14, 165, 233, 0.6);
 }
+
+/* ── SIGNAL TRACE telemetry: robot blink/bob + waveform, still when asked ── */
+.signal-trace{display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid rgba(100,116,139,.35);border-radius:10px;background:rgba(255,255,255,.55)}
+.dark .signal-trace{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.signal-robot-head{fill:rgba(14,165,233,.08);stroke:currentColor;stroke-width:1.4}
+.dark .signal-robot-head{fill:rgba(0,240,255,.06)}
+.signal-robot-eye{fill:#0ea5e9;transform-origin:center;transform-box:fill-box;animation:signal-blink 4.8s ease-in-out infinite}
+.dark .signal-robot-eye{fill:#00f0ff}
+.signal-robot-dot{fill:#a855f7}
+.signal-robot-mouth,.signal-robot-body{fill:currentColor;opacity:.55}
+.signal-robot-core{fill:#a855f7}
+.signal-robot{animation:signal-bob 5s ease-in-out infinite}
+.signal-wave-line{stroke:#0ea5e9;stroke-dasharray:60;stroke-dashoffset:60;animation:signal-wave 3.2s linear infinite;opacity:.75}
+.dark .signal-wave-line{stroke:#00f0ff}
+@keyframes signal-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+@keyframes signal-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes signal-wave{to{stroke-dashoffset:-60}}
+@media (prefers-reduced-motion: reduce){
+  .signal-robot,.signal-robot-eye,.signal-wave-line{animation:none!important}
+  .signal-wave-line{stroke-dashoffset:0}
+}
