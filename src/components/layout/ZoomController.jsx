@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import { ExternalLink, Mail, Github, Home, Trophy, Rocket, Cpu } from 'lucide-react';
 import FloatingNavigation from '../shitui/FloatingNavigation';
 import ModuleContainer from '../ui/ModuleContainer';
-import ProjectSlide from '../ui/ProjectSlide';
+import ProjectShowcase from '../ui/ProjectShowcase';
+import SignalTrace from '../ui/SignalTrace';
 import ContactTerminal from '../ui/ContactTerminal';
 const ProjectSimulatorModal = React.lazy(() => import('../ui/ProjectSimulatorModal'));
 import TrophyRingSection from '../ui/TrophyRingSection';
@@ -135,94 +136,10 @@ export default function ZoomController({ portfolioData, isOverclocked, setIsOver
       </motion.section>
 
 
-        {/* LEVEL 2: LAB / PROJECTS */}
-      <motion.section data-level="2" ref={sectionRef(1)} {...sectionVariants} viewport={sectionViewport} className="w-full max-w-7xl mx-auto px-3 sm:px-6 md:px-12 lg:px-24 min-h-svh flex flex-col items-center justify-center py-16">
-            <ModuleContainer className="w-full mb-3 md:mb-6 text-center !p-4 md:!p-6 shrink-0">
-              <h2 className="text-sm font-mono text-sky-600 dark:text-nano-purple tracking-widest mb-2 font-bold">[ ARCHIVE_DATA ]</h2>
-              <h3 className="text-2xl md:text-3xl font-space font-bold mb-2 text-text-primary">Deployments</h3>
-              <p className="text-text-secondary font-mono text-xs md:text-sm">Accessing mission-critical project modules · Click simulator to test live</p>
-            </ModuleContainer>
+        {/* LEVEL 2: SELECTED WORK — case-study showcase; natural page flow, no clipped scroll box */}
+      <motion.section data-level="2" ref={sectionRef(1)} {...sectionVariants} viewport={sectionViewport} className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-24 py-20 md:py-28">
+            <ProjectShowcase projects={portfolioData.projects} onSimulate={setSelectedSimulatorProject} />
 
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6 overflow-y-auto custom-scrollbar scroll-zone pb-6 px-1 min-h-0 max-h-[46dvh] md:max-h-[58dvh]">
-              {portfolioData.projects.map((proj, idx) => {
-                const simulatorLabel = 
-                  proj.id === 2 ? '⚡ RUN LIVE OS SIMULATOR' :
-                  proj.id === 1 ? '⚡ TEST JWT AUTH & UPLOADER' :
-                  '⚡ TEST REALTIME LEAD ENGINE';
-
-                return (
-                  <ModuleContainer 
-                    key={idx} 
-                    delay={0.1 + idx * 0.15} 
-                    className="flex flex-col h-full !p-5 sm:!p-6 group hover:shadow-[0_0_25px_rgba(14,165,233,0.25)] dark:hover:shadow-[0_0_25px_rgba(168,85,247,0.25)] transition-all duration-300 relative overflow-hidden"
-                  >
-                    {/* Hover Scanline */}
-                    <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-transparent via-sky-500/10 dark:via-nano-purple/5 to-transparent -translate-y-full group-hover:animate-scanline pointer-events-none" />
-                    
-                    {/* Card Header */}
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="text-sky-600 dark:text-nano-purple bg-sky-100 dark:bg-nano-purple/10 p-2 rounded border border-sky-300 dark:border-nano-purple/30">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-                      </div>
-                      
-                      <div className="flex items-center gap-2">
-                        {proj.live && (
-                          <a 
-                            href={proj.live} 
-                            target="_blank" 
-                            rel="noreferrer" 
-                            className="text-text-secondary hover:text-sky-600 dark:hover:text-nano-cyan transition-colors p-1" 
-                            title="Live Deployment" 
-                            data-hoverable="true"
-                          >
-                            <ExternalLink size={17} />
-                          </a>
-                        )}
-                        <a 
-                          href={proj.github} 
-                          target="_blank" 
-                          rel="noreferrer" 
-                          className="text-text-secondary hover:text-sky-600 dark:hover:text-nano-cyan transition-colors p-1" 
-                          title="View Source" 
-                          data-hoverable="true"
-                        >
-                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-                        </a>
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <h4 className="text-lg md:text-xl font-bold font-space text-text-primary mb-2 group-hover:text-sky-600 dark:group-hover:text-nano-purple transition-colors">{proj.title}</h4>
-                    <p className="text-xs md:text-sm text-text-secondary mb-4 flex-grow leading-relaxed">{proj.description}</p>
-                    
-                    {/* Live Interactive Simulator CTA Button */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        terminalSound.playCommandEnter();
-                        setSelectedSimulatorProject(proj);
-                      }}
-                      className="w-full py-2.5 px-3 mb-3.5 rounded-lg bg-sky-600 hover:bg-sky-700 dark:bg-nano-cyan/10 dark:hover:bg-nano-cyan/25 border border-sky-500 dark:border-nano-cyan/40 text-white dark:text-nano-cyan font-mono text-[11px] font-bold tracking-wider transition-all flex items-center justify-center gap-2 shadow-sm dark:shadow-[0_0_12px_rgba(0,240,255,0.1)] group/btn"
-                      data-hoverable="true"
-                    >
-                      <span>{simulatorLabel}</span>
-                      <span className="group-hover/btn:translate-x-1 transition-transform">&rarr;</span>
-                    </button>
-
-                    {/* Tech Stack */}
-                    <div className="flex flex-wrap gap-1.5 pt-3 pb-1 border-t border-slate-200 dark:border-white/10 mt-auto">
-                      {proj.techStack.map(t => (
-                        <span key={t} className="text-[9px] font-mono font-semibold border border-sky-300 dark:border-nano-purple/30 bg-sky-50 dark:bg-nano-purple/5 px-1.5 py-0.5 rounded text-sky-800 dark:text-nano-purple/90 whitespace-nowrap">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </ModuleContainer>
-                );
-              })}
-            </div>
-
-            {/* Interactive Project Simulator Modal (lazy) */}
             <React.Suspense fallback={null}>
             <ProjectSimulatorModal
               project={selectedSimulatorProject}
@@ -425,6 +342,14 @@ export default function ZoomController({ portfolioData, isOverclocked, setIsOver
       <motion.section data-level="5" ref={sectionRef(4)} {...sectionVariants} viewport={sectionViewport} className="w-full max-w-7xl mx-auto px-3 sm:px-6 md:px-12 lg:px-24 min-h-svh flex flex-col items-center justify-center py-16">
             <ContactTerminal data={portfolioData.socials} />
           </motion.section>
+
+      {/* System footer: ambient telemetry, in normal flow so it can never overlap nav or controls */}
+      <footer className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-24 pb-10">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-300 pt-5 dark:border-white/10">
+          <SignalTrace />
+          <p className="font-mono text-[10px] text-text-secondary">NEOQUANTX // NODE NX-88 · BENGALURU</p>
+        </div>
+      </footer>
 
     </div>
   );
