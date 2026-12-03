@@ -1,54 +1,72 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { X, Play, RefreshCw, AlertTriangle, CheckCircle2, ShieldCheck, Key, FileText, Send, Database, ArrowRight } from 'lucide-react';
+import { X, Play, RefreshCw, AlertTriangle, CheckCircle2, Sparkles, ShoppingCart, Flame, ChefHat, Megaphone } from 'lucide-react';
 import { terminalSound } from '../../utils/terminalSound';
 
+const INGREDIENTS = ['Rice', 'Dal', 'Onion', 'Egg', 'Roti', 'Potato', 'Tomato', 'Milk', 'Bread', 'Paneer'];
+const MEALS = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
+
+const RECIPES = [
+  { name: 'Masala Egg Rice', time: '15 min', needs: ['Rice', 'Egg', 'Onion'], buy: ['Garam masala'], tag: 'One-pot' },
+  { name: 'Dal Tadka + Roti', time: '25 min', needs: ['Dal', 'Roti', 'Onion', 'Tomato'], buy: ['Ghee'], tag: 'High-protein' },
+  { name: 'Aloo Paratha', time: '20 min', needs: ['Potato', 'Roti'], buy: ['Curd'], tag: 'Crowd-pleaser' },
+  { name: 'Paneer Bhurji + Bread', time: '12 min', needs: ['Paneer', 'Bread', 'Onion'], buy: ['Capsicum'], tag: '15-min' },
+  { name: 'Tomato Rice', time: '18 min', needs: ['Rice', 'Tomato', 'Onion'], buy: ['Peanuts'], tag: 'Leftover magic' },
+  { name: 'Milk Daliya', time: '15 min', needs: ['Milk'], buy: ['Daliya', 'Jaggery'], tag: 'Light' },
+];
+
+const ROASTS = [
+  '“Full-stack developer” with one TODO-app and a copied navbar? Bold.',
+  'This bullet says “led team” but the verbs say “watched tutorial”.',
+  '“Proficient in 12 languages” — recruiter reads: fluent in none.',
+  'Numbers or it did not happen. “Improved performance” by how much, bestie?',
+];
+
 export default function ProjectSimulatorModal({ project, isOpen, onClose }) {
-  // --- 1. BANKER'S ALGORITHM STATE ---
-  const [bankerStep, setBankerStep] = useState(0); // 0: initial, 1: checking P1, 2: P1 done, 3: P3 done, 4: complete safe, -1: deadlock
-  const [isSimulating, setIsSimulating] = useState(false);
-  const [bankerLogs, setBankerLogs] = useState([]);
-  const [available, setAvailable] = useState([3, 3, 2]);
 
-  // Processes: P0, P1, P2
-  const allocation = [
-    [0, 1, 0],
-    [2, 0, 0],
-    [3, 0, 2]
+  // --- SIM 1: SYNCSOCIO autonomous marketing ---
+  const [bizType, setBizType] = useState('Cafe');
+  const [bizGoal, setBizGoal] = useState('Leads');
+  const [campRunning, setCampRunning] = useState(false);
+  const [campaign, setCampaign] = useState(null);
+  const BIZTYPES = ['Cafe', 'Salon', 'Gym', 'Boutique'];
+
+  // --- SIM 2: payment checkout agent ---
+  const PRODUCTS = [
+    { id: 'p1', name: 'Aurora Hoodie', price: 899, floor: 809 },
+    { id: 'p2', name: 'Neon Keyboard', price: 1499, floor: 1349 },
+    { id: 'p3', name: 'Pixel Mug', price: 349, floor: 314 },
   ];
-  const maxMatrix = [
-    [7, 5, 3],
-    [3, 2, 2],
-    [9, 0, 2]
-  ];
-  const needMatrix = [
-    [7, 4, 3],
-    [1, 2, 2],
-    [6, 0, 0]
-  ];
+  const [cart, setCart] = useState(['p1']);
+  const [offer, setOffer] = useState('');
+  const [audit, setAudit] = useState(['LEDGER online · cap Rs.2000 · confirm Rs.500+ · MCP ready']);
+  const [revoked, setRevoked] = useState(false);
+  const [payState, setPayState] = useState('idle'); // idle|confirm|done|blocked|failed
+  const cartTotal = cart.reduce((s, id) => s + (PRODUCTS.find((p) => p.id === id)?.price || 0), 0);
 
-  // --- 2. SMART ASSIGNMENT JWT STATE ---
-  const [jwtRole, setJwtRole] = useState('student');
-  const [jwtToken, setJwtToken] = useState('');
-  const [uploadStatus, setUploadStatus] = useState('idle'); // idle | uploading | success
-  const [gradeScore, setGradeScore] = useState(94);
+  // --- SIM 3: simmer ---
+  const [pantry, setPantry] = useState(['Rice', 'Egg', 'Onion']);
+  const [meal, setMeal] = useState('Dinner');
+  const [recipes, setRecipes] = useState([]);
+  const [freeLeft, setFreeLeft] = useState(3);
 
-  // --- 3. ABHIYAN CONSULTANCY STATE ---
-  const [leadStage, setLeadStage] = useState(0); // 0: Inquiry, 1: Counselor, 2: Verification, 3: Confirmed
-  const [isFirestoreSyncing, setIsFirestoreSyncing] = useState(false);
+  // --- SIM 4: roast my resume ---
+  const [bullet, setBullet] = useState('Built full-stack app using React and Node which improved performance.');
+  const [jdRole, setJdRole] = useState('SDE Intern');
+  const [roast, setRoast] = useState(null);
 
+  const closeRef = useRef(null);
   useEffect(() => {
-    if (isOpen) {
-      terminalSound.playCommandEnter();
-      // Auto-generate JWT for Smart Assignment
-      if (project?.id === 1) {
-        generateToken('student');
-      }
-    }
-  }, [isOpen, project]);
+    if (isOpen) terminalSound.playCommandEnter();
+  }, [isOpen]);
+  useEffect(() => {
+    if (!isOpen) return;
+    closeRef.current?.focus();
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
-  // Lock the background page while the simulator is open so touch gestures
-  // scroll the simulator, never the portfolio levels behind it.
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -58,112 +76,99 @@ export default function ProjectSimulatorModal({ project, isOpen, onClose }) {
 
   if (!isOpen || !project) return null;
 
-  // Banker's Algorithm Step Engine
-  const runBankersSimulation = (isDeadlockScenario = false) => {
+  const pushAudit = (msg) => setAudit((p) => [...p.slice(-30), `${new Date().toLocaleTimeString()} · ${msg}`]);
+
+  // --- sim actions ---
+  const runCampaign = () => {
     terminalSound.init();
-    setIsSimulating(true);
-    setBankerLogs([]);
-
-    if (isDeadlockScenario) {
-      setAvailable([0, 0, 0]);
-      setBankerStep(1);
-      setBankerLogs([
-        '⚡ [TEST HAZARD] Injecting zero-resource condition...',
-        '▶ P0 Requested Resources: [7, 4, 3] > Available: [0, 0, 0] -> BLOCKED',
-        '▶ P1 Requested Resources: [1, 2, 2] > Available: [0, 0, 0] -> BLOCKED',
-        '▶ P2 Requested Resources: [6, 0, 0] > Available: [0, 0, 0] -> BLOCKED',
-        '❌ DEADLOCK DETECTED! Circular resource wait state confirmed.'
-      ]);
-      terminalSound.playAccessDeniedBuzzer();
-      setBankerStep(-1);
-      setIsSimulating(false);
-      return;
-    }
-
-    // Safe sequence execution: P1 -> P2 -> P0
-    setAvailable([3, 3, 2]);
-    setBankerStep(1);
-    setBankerLogs(['▶ Initial Available Resources: [A:3, B:3, C:2]']);
-    terminalSound.playBootBleep(1);
-
+    terminalSound.playTransmissionBeep();
+    setCampRunning(true);
+    setCampaign(null);
     setTimeout(() => {
-      setBankerLogs(prev => [
-        ...prev,
-        '🔍 Checking P0: Need [7,4,3] <= Available [3,3,2] ? ❌ FALSE (P0 waits)'
-      ]);
-      setBankerStep(2);
-      terminalSound.playKeyClick();
-    }, 900);
+      const hooks = {
+        Cafe: ['Monsoon menu drop', 'Latte-art reel', 'Weekend brunch rush'],
+        Salon: ['Bridal glow package', 'Hair-spa reel', 'Festive offer rush'],
+        Gym: ['Transformation story', 'Free-trial reel', 'Referral sprint'],
+        Boutique: ['New drop teaser', 'Styling reel', 'Festive edit'],
+      };
+      const posts = (hooks[bizType] || hooks.Cafe).map((h, i) => ({
+        hook: h,
+        platform: i % 2 === 0 ? 'Instagram' : 'Facebook',
+        slot: ['Today 6pm', 'Tomorrow 11am', 'Fri 7pm'][i],
+      }));
+      setCampaign({ posts, dms: 40 + bizGoal.length * 7, leads: 12 + BIZTYPES.indexOf(bizType) * 3 });
+      setCampRunning(false);
+      terminalSound.playSuccessChime();
+    }, 1100);
+  };
 
-    setTimeout(() => {
-      setBankerLogs(prev => [
-        ...prev,
-        '🔍 Checking P1: Need [1,2,2] <= Available [3,3,2] ? ✅ TRUE (Allocate & Execute)',
-        '🎉 P1 Finished! Released [2,0,0] -> New Available: [5, 3, 2]'
-      ]);
-      setAvailable([5, 3, 2]);
-      setBankerStep(3);
+  const toggleCart = (id) => {
+    terminalSound.init();
+    terminalSound.playKeyClick();
+    setCart((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+    setPayState('idle');
+  };
+
+  const negotiate = () => {
+    terminalSound.init();
+    const val = parseInt(offer, 10);
+    if (!val) { pushAudit('NEGOTIATE blocked — enter an offer amount first'); return; }
+    const item = PRODUCTS.find((p) => cart.includes(p.id)) || PRODUCTS[0];
+    if (revoked) { pushAudit('NEGOTIATE denied — access revoked'); terminalSound.playAccessDeniedBuzzer(); return; }
+    if (val >= item.floor && val <= item.price) {
+      pushAudit(`NEGOTIATE accepted — ${item.name} at Rs.${val} (floor Rs.${item.floor})`);
       terminalSound.playBootBleep(2);
-    }, 2000);
-
-    setTimeout(() => {
-      setBankerLogs(prev => [
-        ...prev,
-        '🔍 Checking P2: Need [6,0,0] <= Available [5,3,2] ? (Next cycle)',
-        '🔍 Checking P0 with New Available [5,3,2]... Still evaluating...',
-        '🎉 P2 Finished! Released [3,0,2] -> New Available: [8, 3, 4]',
-        '🎉 P0 Finished! Released [0,1,0] -> New Available: [8, 4, 4]'
-      ]);
-      setAvailable([8, 4, 4]);
-      setBankerStep(4);
-      terminalSound.playSuccessChime();
-      setIsSimulating(false);
-    }, 3200);
+    } else if (val < item.floor) {
+      pushAudit(`NEGOTIATE counter — Rs.${val} below floor Rs.${item.floor}, try Rs.${item.floor}`);
+      terminalSound.playKeyClick();
+    } else {
+      pushAudit(`NEGOTIATE note — Rs.${val} above list Rs.${item.price}, no discount needed`);
+    }
   };
 
-  // JWT Generator
-  const generateToken = (role) => {
-    setJwtRole(role);
+  const buy = () => {
     terminalSound.init();
-    terminalSound.playBootBleep(2);
-    const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }));
-    const payload = btoa(JSON.stringify({
-      sub: role === 'student' ? 'STU-1817-HIMANSHU' : 'FAC-902-PROF_SHARMA',
-      role: role,
-      name: role === 'student' ? 'Himanshu Nikam' : 'Faculty Evaluator',
-      dept: 'Computer Science & Engineering',
-      permissions: role === 'student' 
-        ? ['upload_assignment', 'view_my_submissions'] 
-        : ['evaluate_submissions', 'assign_grades', 'download_all_zip'],
-      exp: Math.floor(Date.now() / 1000) + 3600
-    }));
-    const signature = 'sIGN_' + Math.random().toString(36).substring(2, 15) + 'Qx8';
-    setJwtToken(`${header}.${payload}.${signature}`);
+    if (revoked) { setPayState('blocked'); pushAudit('PAYMENT blocked — access revoked by user'); terminalSound.playAccessDeniedBuzzer(); return; }
+    if (/faildemo/i.test(offer)) { setPayState('failed'); pushAudit('PAYMENT failed (simulated gateway error) — calm retry suggested, no stack trace'); terminalSound.playAccessDeniedBuzzer(); return; }
+    if (cartTotal > 2000) { setPayState('blocked'); pushAudit(`PAYMENT blocked — Rs.${cartTotal} exceeds Rs.2000 cap with reason logged`); terminalSound.playAccessDeniedBuzzer(); return; }
+    if (cartTotal >= 500 && payState !== 'confirm') { setPayState('confirm'); pushAudit(`GATE — Rs.${cartTotal} needs one-tap confirm (500-2000 band)`); terminalSound.playBootBleep(3); return; }
+    setPayState('done');
+    pushAudit(`PAYMENT success — Rs.${cartTotal} captured, audit sealed`);
+    terminalSound.playSuccessChime();
   };
 
-  const handleUploadSim = () => {
+  const cook = () => {
     terminalSound.init();
-    setUploadStatus('uploading');
     terminalSound.playTransmissionBeep();
-
-    setTimeout(() => {
-      setUploadStatus('success');
-      terminalSound.playSuccessChime();
-    }, 1800);
+    const scored = RECIPES.map((r) => ({
+      ...r,
+      have: r.needs.filter((n) => pantry.includes(n)).length,
+      miss: r.needs.filter((n) => !pantry.includes(n)),
+    })).sort((a, b) => b.have - a.have).slice(0, 3);
+    setRecipes(scored);
+    if (freeLeft > 0) setFreeLeft((f) => f - 1);
+    terminalSound.playSuccessChime();
   };
 
-  const advanceFirestoreLead = () => {
+  const doRoast = () => {
     terminalSound.init();
-    setIsFirestoreSyncing(true);
-    terminalSound.playTransmissionBeep();
-
-    setTimeout(() => {
-      setLeadStage(prev => (prev + 1) % 4);
-      setIsFirestoreSyncing(false);
-      terminalSound.playBootBleep(3);
-    }, 600);
+    const words = bullet.trim().split(/\s+/).length;
+    const hasNumbers = /\d/.test(bullet);
+    const hasLed = /led|built|shipped|cut|grew|improved/i.test(bullet);
+    let score = 72;
+    if (hasNumbers) score -= 22;
+    if (hasLed) score -= 10;
+    if (words < 12) score += 8;
+    score = Math.max(4, Math.min(98, score));
+    setRoast({
+      line: ROASTS[(bullet.length + jdRole.length) % ROASTS.length],
+      score,
+      missing: ['metrics (%)', 'action verb', jdRole === 'SDE Intern' ? 'DSA / REST keyword' : 'ownership keyword'].filter(() => true).slice(0, 3),
+      rewrite: `Shipped feature with React + Node serving 200+ users; cut load time ${hasNumbers ? 'further ' : ''}35% (Lighthouse) — ${jdRole} fit.`,
+      interview: '“Walk me through the hardest bug in this project — what did you measure?”',
+    });
+    terminalSound.playSuccessChime();
   };
-
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -177,413 +182,179 @@ export default function ProjectSimulatorModal({ project, isOpen, onClose }) {
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.94, opacity: 0, y: 25 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="relative w-full max-w-5xl max-h-[92dvh] flex flex-col module-glass !p-0 rounded-2xl border border-nano-cyan/40 shadow-[0_0_50px_rgba(0,240,255,0.2)] overflow-hidden bg-slate-950/95 text-slate-100"
+        role="dialog" aria-modal="true" aria-label={`${project.title} interactive demo`} className="relative w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-xl border border-white/10 shadow-2xl overflow-hidden bg-[#070b14] text-slate-100"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header Bar */}
         <div className="flex items-center justify-between px-6 py-4 bg-slate-900/90 border-b border-nano-cyan/20">
           <div className="flex items-center gap-3">
-            <div className="w-3 h-3 rounded-full bg-nano-cyan animate-pulse shadow-[0_0_8px_#00f0ff]" />
+            <div className="w-2 h-2 rounded-full bg-emerald-400" />
             <div>
-              <span className="text-[10px] font-mono tracking-widest text-nano-cyan uppercase font-bold">
-                [ LIVE RUNTIME SIMULATOR ]
-              </span>
-              <h3 className="text-lg md:text-xl font-space font-bold text-white tracking-tight">
-                {project.title}
-              </h3>
+              <span className="text-[10px] font-mono tracking-widest text-slate-400 uppercase font-bold">Interactive demo — runs in your browser</span>
+              <h3 className="text-lg md:text-xl font-space font-bold text-white tracking-tight">{project.title}</h3>
             </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onClose}
-              className="p-2 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white transition-colors border border-white/10"
-              title="Close Simulator"
-              data-hoverable="true"
-            >
-              <X size={18} />
-            </button>
-          </div>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close demo" className="p-2 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white transition-colors border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nano-cyan" data-hoverable="true"><X size={18} /></button>
         </div>
 
-        {/* Modal Body */}
         <div className="p-5 md:p-8 overflow-y-auto custom-scrollbar scroll-zone flex-1 min-h-0 flex flex-col gap-6">
 
-          {/* ========================================================= */}
-          {/* SIMULATOR 1: BANKER'S ALGORITHM DEADLOCK AVOIDANCE */}
-          {/* ========================================================= */}
-          {project.id === 2 && (
-            <div className="flex flex-col gap-6">
-              {/* Top Controls & Explanation */}
-              <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                <div>
-                  <h4 className="text-sm font-space font-bold text-nano-cyan uppercase tracking-wider mb-1">
-                    Operating System Resource Allocation State
-                  </h4>
-                  <p className="text-xs text-slate-400 font-mono">
-                    3 Processes (P0, P1, P2) · 3 Resource Types (A, B, C)
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => runBankersSimulation(false)}
-                    disabled={isSimulating}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-nano-cyan text-slate-950 font-mono text-xs font-bold hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all disabled:opacity-50"
-                    data-hoverable="true"
-                  >
-                    <Play size={14} /> Run Safe Algorithm
-                  </button>
-                  <button
-                    onClick={() => runBankersSimulation(true)}
-                    disabled={isSimulating}
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 font-mono text-xs font-semibold hover:bg-rose-500/30 transition-all disabled:opacity-50"
-                    data-hoverable="true"
-                  >
-                    <AlertTriangle size={14} /> Test Deadlock
-                  </button>
-                  <button
-                    onClick={() => {
-                      setBankerStep(0);
-                      setBankerLogs([]);
-                      setAvailable([3, 3, 2]);
-                    }}
-                    className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors border border-white/10"
-                    title="Reset Simulator"
-                    data-hoverable="true"
-                  >
-                    <RefreshCw size={14} />
-                  </button>
-                </div>
-              </div>
-
-              {/* Matrix Telemetry Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* Allocation Matrix */}
-                <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 font-mono text-xs">
-                  <div className="text-nano-cyan font-bold mb-3 flex items-center justify-between">
-                    <span>[ ALLOCATION MATRIX ]</span>
-                    <span className="text-[10px] text-slate-500">A B C</span>
-                  </div>
-                  {allocation.map((row, i) => (
-                    <div key={i} className={`flex justify-between py-1.5 px-2 rounded mb-1 transition-colors ${bankerStep === 3 && i === 1 ? 'bg-emerald-500/20 text-emerald-300 font-bold' : 'bg-white/[0.02]'}`}>
-                      <span className="text-slate-400">P{i}</span>
-                      <span className="tracking-widest font-bold">{row.join('  ')}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Max Matrix */}
-                <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 font-mono text-xs">
-                  <div className="text-nano-purple font-bold mb-3 flex items-center justify-between">
-                    <span>[ MAX CLAIM MATRIX ]</span>
-                    <span className="text-[10px] text-slate-500">A B C</span>
-                  </div>
-                  {maxMatrix.map((row, i) => (
-                    <div key={i} className="flex justify-between py-1.5 px-2 rounded mb-1 bg-white/[0.02]">
-                      <span className="text-slate-400">P{i}</span>
-                      <span className="tracking-widest font-bold">{row.join('  ')}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Need Matrix */}
-                <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 font-mono text-xs">
-                  <div className="text-amber-400 font-bold mb-3 flex items-center justify-between">
-                    <span>[ NEED (MAX - ALLOC) ]</span>
-                    <span className="text-[10px] text-slate-500">A B C</span>
-                  </div>
-                  {needMatrix.map((row, i) => (
-                    <div key={i} className={`flex justify-between py-1.5 px-2 rounded mb-1 transition-colors ${bankerStep === 2 && i === 0 ? 'bg-amber-500/20 text-amber-300' : bankerStep === 3 && i === 1 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/[0.02]'}`}>
-                      <span className="text-slate-400">P{i}</span>
-                      <span className="tracking-widest font-bold">{row.join('  ')}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Dynamic Available Status & Execution Terminal */}
-              <div className="p-4 rounded-xl bg-black/60 border border-nano-cyan/30 flex flex-col gap-3 font-mono text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
-                  <div className="flex items-center gap-2">
-                    <span className="text-slate-400 font-bold">CURRENT AVAILABLE:</span>
-                    <span className="px-2 py-0.5 rounded bg-nano-cyan/20 text-nano-cyan font-bold tracking-widest text-sm">
-                      A: {available[0]} | B: {available[1]} | C: {available[2]}
-                    </span>
-                  </div>
-                  {bankerStep === 4 && (
-                    <div className="flex items-center gap-1.5 text-emerald-400 font-bold animate-pulse">
-                      <CheckCircle2 size={16} />
-                      <span>SAFE SEQUENCE: &lt; P1 ➔ P2 ➔ P0 &gt;</span>
-                    </div>
-                  )}
-                  {bankerStep === -1 && (
-                    <div className="flex items-center gap-1.5 text-rose-400 font-bold animate-pulse">
-                      <AlertTriangle size={16} />
-                      <span>UNSAFE STATE: DEADLOCK HAZARD</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Console Step Logs */}
-                <div className="min-h-[110px] max-h-[140px] overflow-y-auto space-y-1 text-slate-300 custom-scrollbar pr-1">
-                  {bankerLogs.length === 0 ? (
-                    <span className="text-slate-500 italic">Click "Run Safe Algorithm" to observe dynamic state transitions...</span>
-                  ) : (
-                    bankerLogs.map((log, idx) => (
-                      <div key={idx} className={`leading-relaxed ${log.includes('✅') || log.includes('SAFE') ? 'text-emerald-400 font-bold' : log.includes('❌') ? 'text-rose-400 font-bold' : 'text-slate-300'}`}>
-                        {log}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ========================================================= */}
-          {/* SIMULATOR 2: SMART ASSIGNMENT SYSTEM (JWT & UPLOADER) */}
-          {/* ========================================================= */}
           {project.id === 1 && (
-            <div className="flex flex-col gap-6">
-              {/* Role Selection & Key Generation */}
-              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-col gap-4">
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-space font-bold text-nano-cyan uppercase tracking-wider mb-1">
-                    Role-Based Access Control & JWT Cryptography
-                  </h4>
-                  <p className="text-xs text-slate-400 font-mono">
-                    Simulate authenticated student submissions vs teacher grading portal
-                  </p>
+                  <h4 className="text-sm font-space font-bold text-nano-cyan uppercase tracking-wider flex items-center gap-2"><Megaphone size={15} /> Autonomous campaign launcher</h4>
+                  <p className="text-xs text-slate-400 font-mono mt-1">Pick a business + goal — agents plan, create, publish + DM</p>
                 </div>
-
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => generateToken('student')}
-                    className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition-all ${jwtRole === 'student' ? 'bg-nano-cyan text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.4)]' : 'bg-white/5 text-slate-400 hover:text-white'}`}
-                    data-hoverable="true"
-                  >
-                    👤 Student Mode
-                  </button>
-                  <button
-                    onClick={() => generateToken('faculty')}
-                    className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition-all ${jwtRole === 'faculty' ? 'bg-nano-purple text-white shadow-[0_0_12px_rgba(168,85,247,0.4)]' : 'bg-white/5 text-slate-400 hover:text-white'}`}
-                    data-hoverable="true"
-                  >
-                    🎓 Faculty Evaluator Mode
-                  </button>
-                </div>
+                <a href="https://syncsocio.com" target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-lg bg-nano-cyan/15 border border-nano-cyan/40 text-nano-cyan font-mono text-[11px] font-bold hover:bg-nano-cyan/25 transition-all" data-hoverable="true">OPEN LIVE APP →</a>
               </div>
-
-              {/* JWT Token Visualizer */}
-              <div className="p-4 rounded-xl bg-black/60 border border-nano-cyan/30 font-mono text-xs flex flex-col gap-3">
-                <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-white/10 pb-2">
-                  <div className="flex items-center gap-1.5 text-nano-cyan font-bold">
-                    <Key size={14} />
-                    <span>SIGNED BEARER TOKEN (HMAC-SHA256)</span>
-                  </div>
-                  <span className="text-emerald-400 font-semibold">VALID 3600s</span>
-                </div>
-
-                {/* Token string preview */}
-                <div className="p-2.5 rounded bg-slate-950 border border-white/10 break-all text-[10px] text-slate-300 font-mono">
-                  <span className="text-rose-400 font-bold">{jwtToken.split('.')[0]}</span>
-                  <span className="text-slate-500">.</span>
-                  <span className="text-nano-purple font-bold">{jwtToken.split('.')[1]}</span>
-                  <span className="text-slate-500">.</span>
-                  <span className="text-nano-cyan font-bold">{jwtToken.split('.')[2]}</span>
-                </div>
-
-                {/* Decoded Claims Preview */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1 text-[11px]">
-                  <div className="p-3 rounded bg-white/[0.02] border border-white/5">
-                    <span className="text-slate-500 block mb-1">DECODED IDENTITY:</span>
-                    <p className="font-bold text-white">Himanshu Nikam ({jwtRole.toUpperCase()})</p>
-                    <p className="text-[10px] text-slate-400">CMR Institute of Technology · CSE</p>
-                  </div>
-                  <div className="p-3 rounded bg-white/[0.02] border border-white/5">
-                    <span className="text-slate-500 block mb-1">ACTIVE PERMISSIONS:</span>
-                    <p className="text-nano-cyan font-bold">
-                      {jwtRole === 'student' ? 'upload_pdf, view_my_scores' : 'grade_all, download_zip, publish_results'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Playground based on Role */}
-              <div className="p-5 rounded-xl bg-slate-900/70 border border-white/10 font-mono text-xs">
-                {jwtRole === 'student' ? (
-                  <div className="flex flex-col gap-4">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-bold font-space text-white">Submit Lab Assignment: CSE-302 OS Algorithms</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">DUE: TODAY 23:59</span>
-                    </div>
-
-                    <div className="p-4 rounded-lg border-2 border-dashed border-nano-cyan/40 bg-nano-cyan/5 flex flex-col items-center justify-center gap-2 text-center">
-                      <FileText size={28} className="text-nano-cyan" />
-                      <span className="font-bold text-white">Bankers_Algo_Implementation_Nikam.pdf</span>
-                      <span className="text-[10px] text-slate-400">PDF Document · 2.4 MB · Verified SHA-256 Checksum</span>
-                    </div>
-
-                    <button
-                      onClick={handleUploadSim}
-                      disabled={uploadStatus === 'uploading'}
-                      className="w-full py-2.5 rounded-lg bg-nano-cyan text-slate-950 font-bold hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                      data-hoverable="true"
-                    >
-                      {uploadStatus === 'uploading' ? (
-                        <>
-                          <RefreshCw size={14} className="animate-spin" />
-                          <span>ENCRYPTING & UPLOADING TO REST API...</span>
-                        </>
-                      ) : uploadStatus === 'success' ? (
-                        <>
-                          <CheckCircle2 size={16} className="text-emerald-900" />
-                          <span>UPLOAD SUCCESSFUL [HTTP 201 CREATED]</span>
-                        </>
-                      ) : (
-                        <>
-                          <Send size={14} />
-                          <span>TRANSMIT ASSIGNMENT PAYLOAD</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-4">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-bold font-space text-white">Faculty Grading Console: 42 Submissions Received</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-nano-purple/20 text-nano-purple font-bold">BATCH: CSE 2026</span>
-                    </div>
-
-                    <div className="p-4 rounded-lg bg-black/40 border border-white/10 flex items-center justify-between">
-                      <div>
-                        <p className="font-bold text-white">Student: Himanshu Nikam (#1817)</p>
-                        <p className="text-[10px] text-slate-400">Bankers_Algo_Implementation.pdf</p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs text-slate-400">SCORE:</span>
-                        <input
-                          type="number"
-                          value={gradeScore}
-                          onChange={(e) => setGradeScore(e.target.value)}
-                          className="w-16 px-2 py-1 rounded bg-slate-800 text-nano-cyan font-bold text-center border border-white/20 outline-none"
-                        />
-                        <span className="text-xs text-emerald-400 font-bold">/ 100 (A+)</span>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        terminalSound.init();
-                        terminalSound.playSuccessChime();
-                        alert('Evaluation recorded into MongoDB cluster!');
-                      }}
-                      className="w-full py-2.5 rounded-lg bg-nano-purple text-white font-bold hover:shadow-[0_0_15px_rgba(168,85,247,0.4)] transition-all flex items-center justify-center gap-2"
-                      data-hoverable="true"
-                    >
-                      <ShieldCheck size={16} />
-                      <span>SIGN & PUBLISH EVALUATION RESULT</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* ========================================================= */}
-          {/* SIMULATOR 3: ABHIYAN CONSULTANCY (FIREBASE CRM ENGINE) */}
-          {/* ========================================================= */}
-          {project.id === 3 && (
-            <div className="flex flex-col gap-6">
-              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h4 className="text-sm font-space font-bold text-amber-400 uppercase tracking-wider mb-1">
-                    Firebase Cloud Firestore Real-Time Lead Pipeline
-                  </h4>
-                  <p className="text-xs text-slate-400 font-mono">
-                    Live document state tracking for student consultation & admission lifecycle
-                  </p>
-                </div>
-
-                <button
-                  onClick={advanceFirestoreLead}
-                  disabled={isFirestoreSyncing}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-mono text-xs font-bold hover:shadow-[0_0_15px_rgba(245,158,11,0.4)] transition-all disabled:opacity-50"
-                  data-hoverable="true"
-                >
-                  <ArrowRight size={14} />
-                  <span>Advance Pipeline Stage</span>
-                </button>
-              </div>
-
-              {/* 4 Pipeline Stages */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
-                {[
-                  { step: 0, title: '1. Lead Captured', desc: 'Inquiry registered' },
-                  { step: 1, title: '2. Counselor Assigned', desc: 'Expert allocated' },
-                  { step: 2, title: '3. Doc Verification', desc: '10th/12th verified' },
-                  { step: 3, title: '4. Seat Allocated', desc: 'Admission locked' }
-                ].map((s) => (
-                  <div
-                    key={s.step}
-                    className={`p-3.5 rounded-xl border transition-all ${
-                      leadStage === s.step 
-                        ? 'bg-amber-500/20 border-amber-400 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.2)]' 
-                        : leadStage > s.step 
-                          ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-400' 
-                          : 'bg-white/[0.02] border-white/5 text-slate-500'
-                    }`}
-                  >
-                    <div className="font-bold mb-1">{s.title}</div>
-                    <div className="text-[10px] opacity-80">{s.desc}</div>
-                  </div>
+              <div className="flex flex-wrap gap-2 items-center">
+                {BIZTYPES.map((b) => (
+                  <button key={b} onClick={() => { setBizType(b); setCampaign(null); terminalSound.playKeyClick(); }}
+                    className={`px-3 py-1.5 rounded-full font-mono text-xs font-bold border transition-all ${bizType === b ? 'bg-nano-purple/30 border-nano-purple text-white' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'}`} data-hoverable="true">{b}</button>
+                ))}
+                <span className="text-slate-500 font-mono text-xs mx-1">goal →</span>
+                {['Followers', 'Leads', 'Sales'].map((g) => (
+                  <button key={g} onClick={() => { setBizGoal(g); setCampaign(null); terminalSound.playKeyClick(); }}
+                    className={`px-3 py-1.5 rounded-full font-mono text-xs font-bold border transition-all ${bizGoal === g ? 'bg-nano-cyan/20 border-nano-cyan text-white' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'}`} data-hoverable="true">{g}</button>
                 ))}
               </div>
-
-              {/* Firestore Document Live Snapshot */}
-              <div className="p-4 rounded-xl bg-black/70 border border-white/10 font-mono text-xs">
-                <div className="flex items-center justify-between text-slate-400 border-b border-white/10 pb-2 mb-3">
-                  <div className="flex items-center gap-2 text-amber-400 font-bold">
-                    <Database size={14} />
-                    <span>SNAPSHOT: /admissions_2026/lead_NX9882</span>
+              <button onClick={runCampaign} disabled={campRunning}
+                className="w-full py-2.5 rounded-lg bg-nano-cyan text-slate-950 font-bold font-mono text-xs hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all flex items-center justify-center gap-2 disabled:opacity-50" data-hoverable="true">
+                {campRunning ? <><RefreshCw size={14} className="animate-spin" /> AGENTS WORKING — PLANNING + CREATIVES…</> : <><Sparkles size={14} /> LAUNCH AUTONOMOUS CAMPAIGN →</>}
+              </button>
+              {campaign && (
+                <div className="flex flex-col gap-2">
+                  <div className="grid grid-cols-3 gap-2 font-mono text-xs">
+                    <div className="p-3 rounded-xl bg-nano-cyan/10 border border-nano-cyan/30 text-center"><div className="font-bold text-white text-lg">{campaign.posts.length}</div><div className="text-[10px] text-slate-400">POSTS QUEUED</div></div>
+                    <div className="p-3 rounded-xl bg-nano-purple/10 border border-nano-purple/30 text-center"><div className="font-bold text-white text-lg">{campaign.dms}</div><div className="text-[10px] text-slate-400">DMS AUTOMATED</div></div>
+                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center"><div className="font-bold text-emerald-300 text-lg">+{campaign.leads}</div><div className="text-[10px] text-slate-400">LEADS THIS WEEK</div></div>
                   </div>
-                  <span className="text-[10px] text-emerald-400">
-                    {isFirestoreSyncing ? '⚡ SYNCING FIRESTORE...' : '🟢 REALTIME LISTENER ACTIVE'}
-                  </span>
+                  {campaign.posts.map((ps, i) => (
+                    <div key={i} className="p-3 rounded-xl bg-white/[0.03] border border-white/10 font-mono text-xs flex items-center justify-between gap-2">
+                      <div><span className="font-bold text-white font-space text-sm">{ps.hook}</span><div className="text-[10px] text-slate-400 mt-0.5">AI creative · {ps.platform} · {ps.slot} · goal: {bizGoal}</div></div>
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold whitespace-nowrap">SCHEDULED ✓</span>
+                    </div>
+                  ))}
                 </div>
+              )}
+            </div>
+          )}
 
-                <pre className="text-[11px] text-slate-300 leading-relaxed overflow-x-auto">
-{`{
-  "studentName": "Aarav Sharma",
-  "targetCourse": "B.Tech Computer Science (AI/ML)",
-  "contact": "+91 98765 43210",
-  "pipelineStage": "${['LEAD_INQUIRY', 'COUNSELOR_MATCHED', 'DOCUMENT_VERIFIED', 'ADMISSION_CONFIRMED'][leadStage]}",
-  "counselorAssigned": "Senior Admissions Advisor (Bengaluru)",
-  "syncTimestamp": "${new Date().toISOString()}",
-  "status": "${leadStage === 3 ? 'SUCCESSFULLY_ENROLLED' : 'IN_PROGRESS'}"
-}`}
-                </pre>
+          {project.id === 2 && (
+            <div className="flex flex-col gap-4">
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <h4 className="text-sm font-space font-bold text-nano-cyan uppercase tracking-wider flex items-center gap-2"><ShoppingCart size={15} /> Bounded checkout · cap Rs.2000</h4>
+                <div className="mt-1 h-2 rounded bg-white/10 overflow-hidden">
+                  <div className={`h-full transition-all ${cartTotal > 2000 ? 'bg-rose-500' : 'bg-nano-cyan'}`} style={{ width: `${Math.min(100, (cartTotal / 2000) * 100)}%` }} />
+                </div>
+                <p className="text-[11px] font-mono text-slate-400 mt-1">Cart Rs.{cartTotal} / Rs.2000 {revoked && '· REVOKED'}</p>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {PRODUCTS.map((pd) => (
+                  <button key={pd.id} onClick={() => toggleCart(pd.id)}
+                    className={`p-3 rounded-xl border text-left font-mono text-xs transition-all ${cart.includes(pd.id) ? 'bg-nano-cyan/15 border-nano-cyan text-white' : 'bg-white/[0.02] border-white/10 text-slate-400 hover:text-white'}`} data-hoverable="true">
+                    <div className="font-bold">{pd.name}</div>
+                    <div className="text-[11px] opacity-80">Rs.{pd.price} · floor Rs.{pd.floor}</div>
+                    <div className="text-[10px] mt-1 font-bold">{cart.includes(pd.id) ? '✓ IN CART' : '+ ADD'}</div>
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input value={offer} onChange={(e) => setOffer(e.target.value)} placeholder="Offer Rs… or type faildemo to test failure"
+                  className="flex-1 px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-xs text-white outline-none focus:border-nano-cyan" />
+                <button onClick={negotiate} className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 font-mono text-xs font-bold transition-all" data-hoverable="true">NEGOTIATE</button>
+                <button onClick={buy} className="px-4 py-2 rounded-lg bg-nano-cyan text-slate-950 font-mono text-xs font-bold hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all" data-hoverable="true">
+                  {payState === 'confirm' ? 'CONFIRM Rs.' + cartTotal : 'BUY NOW →'}
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                <button onClick={() => { setRevoked((r) => !r); pushAudit(revoked ? 'Access restored by user' : 'Access REVOKED — further payments blocked'); }} className={`px-3 py-1.5 rounded-lg font-bold ${revoked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}`} data-hoverable="true">
+                  {revoked ? 'RESTORE ACCESS' : 'REVOKE ACCESS'}
+                </button>
+                {payState === 'done' && <span className="text-emerald-400 font-bold flex items-center gap-1"><CheckCircle2 size={13} /> SEALED ✓</span>}
+                {payState === 'blocked' && <span className="text-rose-400 font-bold flex items-center gap-1"><AlertTriangle size={13} /> BLOCKED — see audit</span>}
+                {payState === 'failed' && <span className="text-amber-300 font-bold">GATEWAY FAIL (simulated) — calm retry, no trace leaked</span>}
+              </div>
+              <div className="p-3 rounded-xl bg-black/60 border border-white/10 font-mono text-[11px] max-h-32 overflow-y-auto space-y-1 custom-scrollbar">
+                {audit.map((a, i) => <div key={i} className="text-slate-300">{a}</div>)}
+              </div>
+            </div>
+          )}
+          {project.id === 3 && (
+            <div className="flex flex-col gap-4">
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <h4 className="text-sm font-space font-bold text-amber-300 uppercase tracking-wider flex items-center gap-2"><ChefHat size={15} /> What is in your fridge?</h4>
+                <span className="font-mono text-[11px] px-2 py-1 rounded bg-amber-500/15 border border-amber-500/30 text-amber-200 font-bold">{freeLeft > 0 ? `${freeLeft} free meals left` : 'Rs.99/year after trial'}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {INGREDIENTS.map((ing) => (
+                  <button key={ing} onClick={() => setPantry((p) => (p.includes(ing) ? p.filter((x) => x !== ing) : [...p, ing]))}
+                    className={`px-3 py-1.5 rounded-full font-mono text-xs font-bold border transition-all ${pantry.includes(ing) ? 'bg-amber-500/25 border-amber-400 text-amber-100' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'}`} data-hoverable="true">
+                    {pantry.includes(ing) ? '✓ ' : '+ '}{ing}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2 items-center">
+                {MEALS.map((m) => (
+                  <button key={m} onClick={() => setMeal(m)} className={`px-3 py-1 rounded-lg font-mono text-[11px] font-bold ${meal === m ? 'bg-nano-cyan text-slate-950' : 'bg-white/5 text-slate-400'}`} data-hoverable="true">{m}</button>
+                ))}
+                <button onClick={cook} className="ml-auto px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-mono text-xs font-bold hover:shadow-[0_0_15px_rgba(245,158,11,0.4)] transition-all flex items-center gap-2" data-hoverable="true"><Play size={13} /> COOK 3 IDEAS →</button>
+              </div>
+              {recipes.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {recipes.map((r, i) => (
+                    <div key={i} className="p-3 rounded-xl bg-white/[0.03] border border-white/10 font-mono text-xs">
+                      <div className="text-[10px] text-amber-300 font-bold">#{i + 1} FEWEST EXTRAS · {r.time}</div>
+                      <div className="font-bold text-white text-sm font-space mt-0.5">{r.name}</div>
+                      <div className="text-[10px] text-slate-400 mt-1">Have: {r.needs.filter((n) => pantry.includes(n)).join(', ') || '—'}</div>
+                      <div className="text-[10px] text-rose-300">Buy: {r.miss.join(', ') || 'nothing 🎉'}</div>
+                      <div className="mt-1 inline-block text-[10px] px-2 py-0.5 rounded bg-nano-cyan/15 border border-nano-cyan/30 text-nano-cyan font-bold">{r.tag} · {meal}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {project.id === 4 && (
+            <div className="flex flex-col gap-4">
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <h4 className="text-sm font-space font-bold text-rose-300 uppercase tracking-wider flex items-center gap-2"><Flame size={15} /> Brutally honest, constructively useful</h4>
+                <div className="flex flex-col sm:flex-row gap-2 mt-3">
+                  <textarea value={bullet} onChange={(e) => setBullet(e.target.value)} rows={2}
+                    className="flex-1 px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-xs text-white outline-none focus:border-rose-400" />
+                  <div className="flex sm:flex-col gap-2">
+                    {['SDE Intern', 'ML Intern', 'Frontend'].map((r) => (
+                      <button key={r} onClick={() => setJdRole(r)} className={`px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold whitespace-nowrap ${jdRole === r ? 'bg-rose-500 text-white' : 'bg-white/5 text-slate-400'}`} data-hoverable="true">{r}</button>
+                    ))}
+                  </div>
+                </div>
+                <button onClick={doRoast} className="mt-3 w-full py-2.5 rounded-lg bg-rose-500 text-white font-mono text-xs font-bold hover:shadow-[0_0_15px_rgba(244,63,94,0.5)] transition-all flex items-center justify-center gap-2" data-hoverable="true"><Flame size={14} /> ROAST ME →</button>
+              </div>
+              {roast && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/40">
+                    <div className="text-rose-300 font-bold mb-1">THE ROAST</div>
+                    <p className="text-white">{roast.line}</p>
+                    <div className="mt-2 h-2 rounded bg-white/10 overflow-hidden"><div className="h-full bg-gradient-to-r from-amber-400 to-rose-500" style={{ width: `${roast.score}%` }} /></div>
+                    <div className="text-[11px] mt-1 text-slate-300">Rejection-risk <span className="font-bold text-white">{roast.score}/100</span> (lower = safer)</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/40">
+                    <div className="text-emerald-300 font-bold mb-1">THE FIX</div>
+                    <p className="text-slate-200 text-[11px]">{roast.rewrite}</p>
+                    <div className="text-[10px] text-slate-400 mt-2">Missing: {roast.missing.join(' · ')}</div>
+                    <div className="text-[11px] text-amber-200 mt-1">Likely Q: {roast.interview}</div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
         </div>
 
-        {/* Modal Footer Bar */}
         <div className="px-6 py-3 bg-slate-900/90 border-t border-white/10 flex items-center justify-between font-mono text-xs text-slate-400">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Interactive Web Environment</span>
-          </span>
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noreferrer"
-            className="text-nano-cyan hover:underline font-bold flex items-center gap-1"
-          >
-            Inspect GitHub Source &rarr;
-          </a>
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /><span>Interactive Web Environment</span></span>
+          <a href={project.github} target="_blank" rel="noreferrer" className="text-nano-cyan hover:underline font-bold flex items-center gap-1">Inspect GitHub Source &rarr;</a>
         </div>
       </motion.div>
     </motion.div>
