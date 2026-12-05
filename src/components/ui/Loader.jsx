@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { terminalSound } from '../../utils/terminalSound';
-import LoadingSpinner from '../shitui/LoadingSpinner';
+import LoadingSpinner from '../interactive/LoadingSpinner';
 
 // Dynamic BIOS date from today
 const getBiosDate = () => {
   const now = new Date();
   const pad = (n) => String(n).padStart(2, '0');
   const yy = String(now.getFullYear()).slice(2);
-  return `${pad(now.getMonth()+1)}/${pad(now.getDate())}/${yy} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  return `${pad(now.getMonth() + 1)}/${pad(now.getDate())}/${yy} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 };
 
 const bootSequence = [
@@ -42,7 +42,7 @@ const Loader = ({ onComplete }) => {
     try {
       terminalSound.init();
       // SoundToggle owns sound state after user gesture; never force on here
-    } catch(e) {}
+    } catch {}
 
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -109,15 +109,16 @@ const Loader = ({ onComplete }) => {
           <div className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-[#00f0ff]/60 pointer-events-none" />
 
           {/* Top label */}
-          <div className="absolute top-5 left-1/2 -translate-x-1/2 text-[10px] font-mono text-[#00f0ff]/50 tracking-[0.4em] uppercase pointer-events-none">
+          <div className="absolute top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] font-mono text-[#00f0ff]/50 tracking-[0.35em] sm:tracking-[0.4em] uppercase pointer-events-none">
             N.I.M.B.U.S OS — v9.0.1
           </div>
 
           {/* Skip — never trap the user */}
           <button
+            type="button"
             onClick={handleSkip}
             aria-label="Skip boot sequence"
-            className="absolute top-16 right-4 sm:top-5 sm:right-5 z-30 px-3.5 py-2 min-h-[44px] border border-[#00f0ff]/40 text-[#00f0ff]/80 text-[10px] font-mono tracking-[0.25em] uppercase hover:bg-[#00f0ff]/10 hover:text-[#00f0ff] transition-colors"
+            className="absolute top-14 right-4 sm:top-5 sm:right-5 z-30 px-3.5 py-2 min-h-[44px] border border-[#00f0ff]/40 text-[#00f0ff]/80 text-[10px] font-mono tracking-[0.25em] uppercase hover:bg-[#00f0ff]/10 hover:text-[#00f0ff] transition-colors"
           >
             SKIP ▸
           </button>
@@ -142,7 +143,7 @@ const Loader = ({ onComplete }) => {
                     'text-[#00f0ff]/70'
                   }`}
                 >
-                  <span className="text-slate-600 mr-3 select-none">[{String(i).padStart(2,'0')}]</span>
+                  <span className="text-slate-600 mr-3 select-none">[{String(i).padStart(2, '0')}]</span>
                   {line}
                 </motion.div>
               );

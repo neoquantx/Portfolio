@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { terminalSound } from '../../utils/terminalSound';
 import { portfolioData } from '../../config/portfolio';
 
@@ -14,7 +14,6 @@ const COMMANDS = {
     { text: '  about         About the developer', cls: '' },
     { text: '  socials       External links', cls: '' },
     { text: '  clear         Clear terminal', cls: '' },
-    { text: '  sudo overclock  [RESTRICTED] Activate override mode', cls: 'text-amber-400' },
     { text: '  sudo hire himanshu  [SMART] Initiate recruitment uplink', cls: 'text-emerald-400' },
     { text: '─────────────────────────────────────────────────────────────', cls: 'text-[#00f0ff]/70' },
   ],
@@ -22,12 +21,12 @@ const COMMANDS = {
     { text: 'guest_user [ PRIVILEGE: READ_ONLY | STATUS: UNAUTHORIZED ]', cls: 'text-amber-400' },
   ],
   ls: () => [
-    { text: 'identity/   deployments/   skills/   achievements/   contact/', cls: 'text-[#00f0ff]' },
+    { text: 'surface/   deployments/   skills/   mission-logs/   contact/', cls: 'text-[#00f0ff]' },
   ],
   projects: () => [
     { text: '[ DEPLOYED PROJECTS ]', cls: 'text-[#00f0ff] font-bold' },
     ...portfolioData.projects.flatMap((p, i) => [
-      { text: `#0${i+1} ${p.title}`, cls: 'text-white font-bold mt-1' },
+      { text: `#0${i + 1} ${p.title}`, cls: 'text-white font-bold mt-1' },
       { text: `     ${p.techStack.join(' · ')}`, cls: 'text-[#00f0ff]/60 text-[10px]' },
     ]),
   ],
@@ -39,9 +38,7 @@ const COMMANDS = {
         const sk = portfolioData.skills.filter(s => s.category === cat);
         return [
           { text: `\n  ▸ ${cat.toUpperCase()}`, cls: 'text-[#00f0ff]/80 font-bold' },
-          ...sk.map(s => {
-            return { text: `    ${s.name}`, cls: s.level >= 80 ? 'text-[#00f0ff]' : 'text-slate-400' };
-          }),
+          ...sk.map(s => ({ text: `    ${s.name}`, cls: 'text-slate-300' })),
         ];
       }),
     ];
@@ -58,10 +55,10 @@ const COMMANDS = {
   ],
 };
 
-export default function TerminalEasterEgg({ setIsOverclocked }) {
+export default function TerminalEasterEgg() {
   const [isOpen, setIsOpen] = useState(false);
   const [history, setHistory] = useState([
-    { text: 'NeoQuantX Terminal OS v2.4.1 — Type "help" for commands.', cls: 'text-[#00f0ff]/80' },
+    { text: 'NeoQuantX Terminal OS — Type "help" for commands.', cls: 'text-[#00f0ff]/80' },
   ]);
   const [input, setInput] = useState('');
   const scrollRef = useRef(null);
@@ -85,27 +82,21 @@ export default function TerminalEasterEgg({ setIsOverclocked }) {
 
     // Echo input
     addLines([{ text: `> ${input}`, cls: 'text-[#ff0055]' }]);
-    try { terminalSound.playCommandEnter(); } catch(er) {}
+    try { terminalSound.playCommandEnter(); } catch {}
 
     if (cmd === 'clear') { setHistory([]); return; }
-    if (cmd === 'sudo overclock') {
-      addLines([{ text: 'OVERRIDE ACCEPTED — OVERCLOCKING SYSTEM...', cls: 'text-emerald-400 font-bold' }]);
-      setIsOverclocked(true);
-      try { terminalSound.playBootBleep(3); } catch(er) {}
-      return;
-    }
     if (cmd === 'sudo hire himanshu') {
       addLines([
         { text: 'ACCESS GRANTED — Initiating recruitment uplink...', cls: 'text-emerald-400 font-bold' },
         { text: `Routing to: ${portfolioData.personal.email}`, cls: 'text-[#00f0ff]' },
-        { text: 'Scroll to CONNECT section or use the Contact terminal to reach out.', cls: 'text-slate-400' },
+        { text: 'Scroll to Contact section or use the Contact terminal to reach out.', cls: 'text-slate-400' },
       ]);
-      try { terminalSound.playSuccessChime(); } catch(er) {}
+      try { terminalSound.playSuccessChime(); } catch {}
       return;
     }
     if (cmd.startsWith('sudo')) {
-      addLines([{ text: 'Access Denied. Quantum firewall rejected privilege escalation.', cls: 'text-rose-500 font-bold' }]);
-      try { terminalSound.playAccessDeniedBuzzer(); } catch(er) {}
+      addLines([{ text: 'That command is not available here. Type "help" for options.', cls: 'text-rose-500 font-bold' }]);
+      try { terminalSound.playAccessDeniedBuzzer(); } catch {}
       return;
     }
     if (cmd === '') return;
@@ -119,8 +110,11 @@ export default function TerminalEasterEgg({ setIsOverclocked }) {
   };
 
   return (
-    // Centred at the bottom, never overlaps OVERRIDE or sound/theme buttons
-    <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
+    // Centered at the bottom, clear of SoundToggle on the right
+    <div
+      className="fixed bottom-0 left-1/2 -translate-x-1/2 z-45 pointer-events-auto flex flex-col items-center max-w-[calc(100vw-1rem)]"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -128,7 +122,7 @@ export default function TerminalEasterEgg({ setIsOverclocked }) {
             animate={{ height: 'min(35vh, 300px)', opacity: 1, y: 0 }}
             exit={{ height: 0, opacity: 0, y: 10 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="w-[min(90vw,680px)] bg-slate-950/97 border border-t border-l border-r border-[#00f0ff]/30 backdrop-blur-lg rounded-t-xl overflow-hidden flex flex-col shadow-[0_-10px_40px_rgba(0,240,255,0.15)]"
+            className="w-[min(92vw,680px)] bg-slate-950/97 border border-t border-l border-r border-[#00f0ff]/30 backdrop-blur-lg rounded-t-xl overflow-hidden flex flex-col shadow-[0_-10px_40px_rgba(0,240,255,0.15)]"
           >
             {/* Terminal header bar */}
             <div className="flex items-center justify-between px-4 py-2 border-b border-[#00f0ff]/20 bg-slate-900/80 shrink-0">
@@ -165,6 +159,7 @@ export default function TerminalEasterEgg({ setIsOverclocked }) {
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
+                aria-label="Terminal command input"
               />
             </div>
           </motion.div>
@@ -173,14 +168,17 @@ export default function TerminalEasterEgg({ setIsOverclocked }) {
 
       {/* Toggle button — always visible, centered */}
       <button
+        type="button"
         onClick={() => setIsOpen(o => !o)}
-        className={`flex items-center gap-2 px-4 py-2 font-mono text-[11px] font-bold tracking-widest transition-all duration-300 border ${
+        aria-expanded={isOpen}
+        data-hoverable="true"
+        className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 min-h-[36px] font-mono text-[10px] sm:text-[11px] font-bold tracking-widest transition-all duration-300 border whitespace-nowrap ${
           isOpen
-            ? 'bg-[#00f0ff]/15 border-[#00f0ff]/60 text-[#00f0ff] shadow-[0_0_15px_rgba(0,240,255,0.3)] rounded-t-none'
-            : 'bg-slate-950/80 border-[#00f0ff]/30 text-[#00f0ff]/70 hover:text-[#00f0ff] hover:border-[#00f0ff]/60 shadow-[0_-4px_20px_rgba(0,240,255,0.1)] rounded-t-lg'
+            ? 'bg-slate-950/95 border-[#00f0ff]/60 text-[#00f0ff] shadow-[0_0_15px_rgba(0,240,255,0.3)] rounded-t-none'
+            : 'bg-slate-950/85 border-[#00f0ff]/30 text-[#00f0ff]/80 hover:text-[#00f0ff] hover:border-[#00f0ff]/60 shadow-[0_-4px_20px_rgba(0,240,255,0.1)] rounded-t-lg'
         }`}
       >
-        <span className={`w-1.5 h-1.5 rounded-full ${isOpen ? 'bg-[#00f0ff] animate-ping' : 'bg-[#00f0ff]/50'}`} />
+        <span className={`w-1.5 h-1.5 rounded-full ${isOpen ? 'bg-[#00f0ff] animate-ping' : 'bg-[#00f0ff]/60'}`} />
         {isOpen ? 'CLOSE_TERMINAL' : '>_ TERMINAL'}
       </button>
     </div>
