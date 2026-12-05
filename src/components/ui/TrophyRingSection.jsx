@@ -11,6 +11,12 @@ const RING_CATEGORIES = [
   { key: 'beyond', label: 'Beyond the Syllabus' },
 ];
 
+const thumbFor = (url) => {
+  if (!url || !/\.(png|jpe?g)$/i.test(url)) return url || null;
+  const base = url.split('/').pop().replace(/\.(png|jpe?g)$/i, '.webp');
+  return `/certificates/thumbs/${base}`;
+};
+
 // Vault entries mapped onto the GalleryItem contract
 // ({ common, binomial, photo: { url, text, pos, by } }).
 const toGalleryItems = (entries) =>
@@ -18,7 +24,7 @@ const toGalleryItems = (entries) =>
     common: t.title,
     binomial: `${t.role} · ${t.date}`,
     photo: {
-      url: t.certificate_url || null,
+      url: thumbFor(t.certificate_url),
       text: `${t.title} certificate`,
       by: t.tags && t.tags.length > 0 ? t.tags.join(' · ') : t.role,
     },
@@ -34,10 +40,10 @@ export default function TrophyRingSection() {
 
   return (
     <div className="w-full">
-      {/* Tall scroll runway on desktop; short on phones where the pager needs no scroll. */}
+      {/* Tall scroll runway on desktop; shorter on phones where the pager needs no scroll. */}
       <div className="relative w-full h-[220vh] sm:h-[400vh]">
-        <div className="sticky top-0 flex h-svh w-full flex-col overflow-hidden pt-14 md:pt-16">
-          {/* Hero stays in flow above the 3D stage — never over the cards. */}
+        <div className="sticky top-0 flex h-svh w-full flex-col overflow-hidden pt-18 sm:pt-24">
+          {/* Header stays in flow above the 3D stage — never over the nav or cards. */}
           <div className="z-10 shrink-0 px-4 text-center">
             <p
               className={cn(
@@ -70,6 +76,7 @@ export default function TrophyRingSection() {
                 return (
                   <button
                     key={cat.key}
+                    type="button"
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveCat(cat.key)}
@@ -90,7 +97,7 @@ export default function TrophyRingSection() {
             </div>
           </div>
 
-          {/* 3D stage gets all remaining height — cards clear the hero. */}
+          {/* 3D stage gets all remaining height — cards clear the header and bottom controls. */}
           <div className="relative min-h-0 w-full flex-1 overflow-hidden">
             <CircularGallery key={activeCat} items={activeItems} />
           </div>

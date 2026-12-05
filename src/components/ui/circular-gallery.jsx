@@ -8,7 +8,7 @@ import { useTheme } from '../../context/ThemeContext';
 // photo.url may be null when no credential file exists — the card then
 // renders fallback art instead of an <img> so the entry is never dropped.
 const CircularGallery = React.forwardRef(function CircularGallery(
-  { items = [], className, radius = 440, autoRotateSpeed = 0.02, ...props },
+  { items = [], className, radius = 390, autoRotateSpeed = 0.02, ...props },
   ref,
 ) {
   const { isDark } = useTheme();
@@ -39,8 +39,8 @@ const CircularGallery = React.forwardRef(function CircularGallery(
     return () => mq?.removeEventListener?.('change', update);
   }, []);
   const effectiveRadius = isMobile ? 250 : radius;
-  const cardW = isMobile ? 220 : 300;
-  const cardH = isMobile ? 300 : 400;
+  const cardW = isMobile ? 220 : 270;
+  const cardH = isMobile ? 300 : 340;
 
   // Scroll-based rotation (desktop ring only — the mobile pager ignores page
   // scroll, so skip the per-tick re-renders there).
@@ -374,7 +374,7 @@ const CircularGallery = React.forwardRef(function CircularGallery(
                 height: cardH,
                 transform: `rotateY(${itemAngle}deg) translateZ(${effectiveRadius}px)`,
                 left: '50%',
-                top: '50%',
+                top: '46%',
                 marginLeft: -cardW / 2,
                 marginTop: -cardH / 2,
                 opacity,
@@ -434,7 +434,7 @@ const CircularGallery = React.forwardRef(function CircularGallery(
       </div>
 
       {/* Controls — stop on any card, step through them all */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10 flex items-center justify-center gap-2 px-2">
+      <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 flex items-center justify-center gap-2 px-2">
         <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
