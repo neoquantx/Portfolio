@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { X, Play, RefreshCw, AlertTriangle, CheckCircle2, Sparkles, ShoppingCart, Flame, ChefHat, Megaphone } from 'lucide-react';
 import { terminalSound } from '../../utils/terminalSound';
+import { negotiateDecision, paymentDecision } from '../../lib/checkoutSim';
 
 const INGREDIENTS = ['Rice', 'Dal', 'Onion', 'Egg', 'Roti', 'Potato', 'Tomato', 'Milk', 'Bread', 'Paneer'];
 const MEALS = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
@@ -56,6 +57,7 @@ export default function ProjectSimulatorModal({ project, isOpen, onClose }) {
   const [roast, setRoast] = useState(null);
 
   const closeRef = useRef(null);
+  const campTimerRef = useRef(null);
   useEffect(() => {
     if (isOpen) terminalSound.playCommandEnter();
   }, [isOpen]);
@@ -66,6 +68,17 @@ export default function ProjectSimulatorModal({ project, isOpen, onClose }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen && campTimerRef.current) {
+      clearTimeout(campTimerRef.current);
+      campTimerRef.current = null;
+      setCampRunning(false);
+    }
+  }, [isOpen]);
+  useEffect(() => () => {
+    if (campTimerRef.current) clearTimeout(campTimerRef.current);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -84,7 +97,8 @@ export default function ProjectSimulatorModal({ project, isOpen, onClose }) {
     terminalSound.playTransmissionBeep();
     setCampRunning(true);
     setCampaign(null);
-    setTimeout(() => {
+    campTimerRef.current = setTimeout(() => {
+      campTimerRef.current = null;
       const hooks = {
         Cafe: ['Monsoon menu drop', 'Latte-art reel', 'Weekend brunch rush'],
         Salon: ['Bridal glow package', 'Hair-spa reel', 'Festive offer rush'],
@@ -111,30 +125,33 @@ export default function ProjectSimulatorModal({ project, isOpen, onClose }) {
 
   const negotiate = () => {
     terminalSound.init();
-    const val = parseInt(offer, 10);
-    if (!val) { pushAudit('NEGOTIATE blocked — enter an offer amount first'); return; }
     const item = PRODUCTS.find((p) => cart.includes(p.id)) || PRODUCTS[0];
-    if (revoked) { pushAudit('NEGOTIATE denied — access revoked'); terminalSound.playAccessDeniedBuzzer(); return; }
-    if (val >= item.floor && val <= item.price) {
-      pushAudit(`NEGOTIATE accepted — ${item.name} at Rs.${val} (floor Rs.${item.floor})`);
-      terminalSound.playBootBleep(2);
-    } else if (val < item.floor) {
-      pushAudit(`NEGOTIATE counter — Rs.${val} below floor Rs.${item.floor}, try Rs.${item.floor}`);
-      terminalSound.playKeyClick();
-    } else {
-      pushAudit(`NEGOTIATE note — Rs.${val} above list Rs.${item.price}, no discount needed`);
-    }
+    const d = negotiateDecision({ offer, floor: item.floor, price: item.price, revoked });
+    if (d.kind === 'invalid') { pushAudit('NEGOTIATE blocked \u2014 enter an offer amount first'); return; }
+    if (d.kind === 'denied') { pushAudit('NEGOTIATE denied \u2014 access revoked'); terminalSound.playAccessDeniedBuzzer(); return; }
+    if (d.kind === 'accepted') { pushAudit(`NEGOTIATE accepted \u2014 ${item.name} at Rs.${d.value} (floor Rs.${item.floor})`); terminalSound.playBootBleep(2); return; }
+    if (d.kind === 'counter') { pushAudit(`NEGOTIATE counter \u2014 ${d.reason}`); terminalSound.playKeyClick(); return; }
+    pushAudit(`NEGOTIATE note \u2014 ${d.reason}`);
   };
 
   const buy = () => {
     terminalSound.init();
-    if (revoked) { setPayState('blocked'); pushAudit('PAYMENT blocked — access revoked by user'); terminalSound.playAccessDeniedBuzzer(); return; }
-    if (/faildemo/i.test(offer)) { setPayState('failed'); pushAudit('PAYMENT failed (simulated gateway error) — calm retry suggested, no stack trace'); terminalSound.playAccessDeniedBuzzer(); return; }
-    if (cartTotal > 2000) { setPayState('blocked'); pushAudit(`PAYMENT blocked — Rs.${cartTotal} exceeds Rs.2000 cap with reason logged`); terminalSound.playAccessDeniedBuzzer(); return; }
-    if (cartTotal >= 500 && payState !== 'confirm') { setPayState('confirm'); pushAudit(`GATE — Rs.${cartTotal} needs one-tap confirm (500-2000 band)`); terminalSound.playBootBleep(3); return; }
+    const d = paymentDecision({ total: cartTotal, revoked, failRequested: /faildemo/i.test(offer), confirmed: payState === 'confirm' });
+    if (d.kind === 'blocked') { setPayState('blocked'); pushAudit(`PAYMENT blocked \u2014 ${d.reason}`); terminalSound.playAccessDeniedBuzzer(); return; }
+    if (d.kind === 'failed') { setPayState('failed'); pushAudit(`PAYMENT failed (simulated gateway error) \u2014 ${d.reason}`); terminalSound.playAccessDeniedBuzzer(); return; }
+    if (d.kind === 'invalid') { pushAudit('PAYMENT blocked \u2014 cart is empty'); return; }
+    if (d.kind === 'confirm') { setPayState('confirm'); pushAudit(`GATE \u2014 ${d.reason}`); terminalSound.playBootBleep(3); return; }
     setPayState('done');
-    pushAudit(`PAYMENT success — Rs.${cartTotal} captured, audit sealed`);
+    pushAudit(`PAYMENT success \u2014 ${d.reason}`);
     terminalSound.playSuccessChime();
+  };
+
+  const resetDemo = () => {
+    setCart(['p1']); setOffer(''); setRevoked(false); setPayState('idle');
+    setAudit(['LEDGER online \u00b7 cap Rs.2000 \u00b7 confirm Rs.500+ \u00b7 MCP ready']);
+    setCampaign(null); setCampRunning(false);
+    setRecipes([]); setFreeLeft(3); setRoast(null);
+    terminalSound.playKeyClick();
   };
 
   const cook = () => {
@@ -283,7 +300,7 @@ export default function ProjectSimulatorModal({ project, isOpen, onClose }) {
           {project.id === 3 && (
             <div className="flex flex-col gap-4">
               <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-3">
-                <h4 className="text-sm font-space font-bold text-amber-300 uppercase tracking-wider flex items-center gap-2"><ChefHat size={15} /> What is in your fridge?</h4>
+                <h4 className="text-sm font-space font-bold text-amber-300 uppercase tracking-wider flex items-center gap-2"><ChefHat size={15} /> What is in your fridge? (Simulated recognition \u2014 pick ingredients)</h4>
                 <span className="font-mono text-[11px] px-2 py-1 rounded bg-amber-500/15 border border-amber-500/30 text-amber-200 font-bold">{freeLeft > 0 ? `${freeLeft} free meals left` : 'Rs.99/year after trial'}</span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -319,7 +336,7 @@ export default function ProjectSimulatorModal({ project, isOpen, onClose }) {
           {project.id === 4 && (
             <div className="flex flex-col gap-4">
               <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                <h4 className="text-sm font-space font-bold text-rose-300 uppercase tracking-wider flex items-center gap-2"><Flame size={15} /> Brutally honest, constructively useful</h4>
+                <h4 className="text-sm font-space font-bold text-rose-300 uppercase tracking-wider flex items-center gap-2"><Flame size={15} /> Brutally honest, constructively useful (Simulated analysis \u2014 illustrative score, not a validated hiring prediction)</h4>
                 <div className="flex flex-col sm:flex-row gap-2 mt-3">
                   <textarea value={bullet} onChange={(e) => setBullet(e.target.value)} rows={2}
                     className="flex-1 px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-xs text-white outline-none focus:border-rose-400" />
@@ -354,6 +371,7 @@ export default function ProjectSimulatorModal({ project, isOpen, onClose }) {
 
         <div className="px-6 py-3 bg-slate-900/90 border-t border-white/10 flex items-center justify-between font-mono text-xs text-slate-400">
           <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /><span>Interactive Web Environment</span></span>
+          <button type="button" onClick={resetDemo} data-hoverable="true" className="px-2.5 py-1 rounded-md border border-white/15 font-bold hover:bg-white/10">Reset demo</button>
           <a href={project.github} target="_blank" rel="noreferrer" className="text-nano-cyan hover:underline font-bold flex items-center gap-1">Inspect GitHub Source &rarr;</a>
         </div>
       </motion.div>
