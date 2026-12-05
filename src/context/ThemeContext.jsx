@@ -1,35 +1,31 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 const ThemeContext = createContext();
+const STORAGE_KEY = 'nano-theme';
+
+function readStoredTheme() {
+  try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+}
+
+function initialIsDark() {
+  if (typeof window === 'undefined') return true;
+  const stored = readStoredTheme();
+  if (stored === 'dark') return true;
+  if (stored === 'light') return false;
+  try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch { return true; }
+}
 
 export function ThemeProvider({ children }) {
-  const [isDark, setIsDark] = useState(true);
-
-  useEffect(() => {
-    // Check local storage or system preference on mount
-    const storedTheme = localStorage.getItem('nano-theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
-    if (storedTheme === 'light' || (!storedTheme && !prefersDark)) {
-      setIsDark(false);
-      document.documentElement.classList.remove('dark');
-    } else {
-      setIsDark(true);
-      document.documentElement.classList.add('dark');
-    }
-  }, []);
+  // Synchronous initial value matches the pre-paint script in index.html,
+  // so first paint already uses the correct theme (no dark->light flash).
+  const [isDark, setIsDark] = useState(initialIsDark);
 
   const toggleTheme = () => {
     setIsDark((prev) => {
-      const newTheme = !prev;
-      if (newTheme) {
-        document.documentElement.classList.add('dark');
-        localStorage.setItem('nano-theme', 'dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-        localStorage.setItem('nano-theme', 'light');
-      }
-      return newTheme;
+      const next = !prev;
+      document.documentElement.classList.toggle('dark', next);
+      try { localStorage.setItem(STORAGE_KEY, next ? 'dark' : 'light'); } catch { /* storage blocked: theme still applies for this session */ }
+      return next;
     });
   };
 
