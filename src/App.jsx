@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Loader from './components/ui/Loader';
 import Cursor from './components/ui/Cursor';
 import SoundToggle from './components/ui/SoundToggle';
@@ -8,7 +8,6 @@ import DataRain from './components/ui/data-rain';
 import TerminalEasterEgg from './components/ui/TerminalEasterEgg';
 import { useMouseParallax } from './hooks/useMouseParallax';
 import { portfolioData } from './config/portfolio';
-import { terminalSound } from './utils/terminalSound';
 import { useTheme } from './context/ThemeContext';
 
 // Isolated component so mouse moves don't re-render the whole App
@@ -34,7 +33,6 @@ function GridBackground() {
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
-  const [isOverclocked, setIsOverclocked] = useState(false);
   const { isDark } = useTheme();
 
   // DataRain palette follows the app theme (project accents only).
@@ -42,53 +40,14 @@ export default function App() {
     ? { calm: '#00f0ff', mid: '#a855f7', hot: '#f97316' }
     : { calm: '#0ea5e9', mid: '#3b82f6', hot: '#f97316' }), [isDark]);
 
-  // Keyboard shortcuts: Shift+O and Konami Code
-  useEffect(() => {
-    const konamiSequence = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
-    let inputSequence = [];
-
-    const handleKeyDown = (e) => {
-      if (e.shiftKey && (e.key === 'O' || e.key === 'o')) {
-        terminalSound.playBootBleep(3);
-        setIsOverclocked(prev => !prev);
-        return;
-      }
-      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      inputSequence.push(key);
-      if (inputSequence.length > konamiSequence.length) inputSequence.shift();
-      if (inputSequence.join(',') === konamiSequence.join(',')) {
-        terminalSound.playSuccessChime();
-        setIsOverclocked(prev => !prev);
-        inputSequence = [];
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  // Global click feedback (previously lived in the 3D swarm): every
-  // pointer-down resumes the audio engine and fires a burst.
-  useEffect(() => {
-    const onDown = () => {
-      try {
-        terminalSound.init();
-        terminalSound.playShockwaveBurst();
-      } catch {}
-    };
-    window.addEventListener('pointerdown', onDown);
-    return () => window.removeEventListener('pointerdown', onDown);
-  }, []);
-
   return (
     <>
       {/* Loader — z-index 9999, on top of everything */}
       {isLoading && <Loader onComplete={() => setIsLoading(false)} />}
 
       {/* Portfolio sections live in normal document flow and scroll natively.
-          The 3D canvas + grid stay fixed behind them. */}
-      <div className={isOverclocked ? 'animate-pulse-fast' : ''}>
-
+          The canvas + grid stay fixed behind them. */}
+      <div>
         {/* UI elements — only show after load to prevent click-through */}
         {!isLoading && (
           <>
@@ -112,21 +71,16 @@ export default function App() {
         {/* Content sections — real page flow, z-index 10 */}
         {!isLoading && (
           <div className="relative" style={{ zIndex: 10 }}>
-            <ZoomController
-              portfolioData={portfolioData}
-              isOverclocked={isOverclocked}
-              setIsOverclocked={setIsOverclocked}
-            />
+            <ZoomController portfolioData={portfolioData} />
           </div>
         )}
 
-        {/* Terminal Easter Egg — z-index 20, above UI but below modals */}
+        {/* Terminal Easter Egg — z-index 45, above HUD controls (40) & content (10), below nav/modals (50) */}
         {!isLoading && (
-          <div style={{ zIndex: 20 }}>
-            <TerminalEasterEgg setIsOverclocked={setIsOverclocked} />
+          <div className="relative" style={{ zIndex: 45 }}>
+            <TerminalEasterEgg />
           </div>
         )}
-
       </div>
     </>
   );
