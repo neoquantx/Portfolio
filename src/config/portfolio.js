@@ -1,13 +1,15 @@
 export const portfolioData = {
   personal: {
     name: 'Himanshu Nikam',
-    title: 'Software Engineer', // TODO: Update to your exact role/tagline e.g. "Full Stack Engineer & ML Enthusiast"
-    tagline: 'I build systems that think, scale, and ship.',
+    title: 'Software Engineer',
+    tagline: 'Final-year CSE student building full-stack and AI products.',
+    summary: 'I am a 7th-semester Computer Science student at CMR Institute of Technology, Bengaluru. I build and ship full-stack web products and practical AI tools — from a live AI marketing product to a guarded checkout agent. Open to software engineering internships and new-graduate roles (remote, hybrid, or onsite).',
     bio: '7th-semester CSE undergraduate who builds full-stack products end to end and ships interactive tools people can actually use. Hacktoberfest 2026 Completionist++ — 1 of 503 out of 115,385 participants worldwide. Meta PyTorch OpenEnv Finalist — Top 800 of 31,000+ teams. III Place, DSA Hackathon. Open to remote, hybrid, and onsite software development roles.',
     email: 'himanshunikam1817@gmail.com',
-    phone: '+91 8737923714',
     location: 'Bengaluru, Karnataka',
-    resumeUrl: '/resume.pdf' // TODO: Add your actual resume PDF to /public/resume.pdf
+    // No resume PDF in repo yet. Owner: add public/resume.pdf, then set resumeUrl to '/resume.pdf'.
+    // Null keeps every resume action hidden instead of linking to a 404.
+    resumeUrl: null
   },
   socials: [
     { name: 'GitHub', url: 'https://github.com/neoquantx', icon: 'Github' },
@@ -33,6 +35,8 @@ export const portfolioData = {
       proof: ['Live product at syncsocio.com', 'Publishes to Instagram + Facebook from one queue', '2nd place, Think Build Showcase 2026 (CMRIT)'],
       simLabel: 'Try the campaign demo',
       preview: 'https://syncsocio.com',
+      architecture: ['React dashboard + admin UI for planning and review', 'Express API for accounts, billing and the publishing queue', 'Python FastAPI agents that plan content, generate creatives and schedule posts', 'Publishing integrations for Instagram and Facebook; DM automation captures leads'],
+      contribution: 'Team project (repo under deltay-deltax). My work: dashboard flows, Express API and agent service integration. Presented as Velocity-Agent at Think Build Showcase (2nd place).',
       category: 'ai agency'
     },
     {
@@ -50,6 +54,8 @@ export const portfolioData = {
       built: ['Gemini agent loop with bounded tools — it never calls payments directly', 'Policy engine: Rs.2000 cap, negotiation floor, confirm band, revocation flag', 'MCP server so external agents (e.g. Claude Desktop) can browse and buy'],
       proof: ['Every decision writes a reason + audit line before payment', 'Price-tamper check blocks manipulated amounts', 'Try it: type faildemo in the demo to see graceful failure'],
       simLabel: 'Try the checkout demo',
+      architecture: ['Gemini agent loop with bounded tools — the model never calls payments directly', 'Policy engine enforces the Rs.2000 cap, negotiation floor, confirm band and revocation flag', 'Audit log written before any payment decision takes effect', 'MCP server lets external agents browse and transact under the same guardrails'],
+      contribution: 'Designed the guardrail policy and audit-first flow; built the agent loop and MCP server.',
       category: 'ai agents'
     },
     {
@@ -59,14 +65,17 @@ export const portfolioData = {
       techStack: ['React PWA', 'FastAPI', 'Ollama Gemma 3 4B', 'MongoDB Atlas', 'Camera API', 'Recipe Box'],
       formula: 'PWA·FAp·Ge·Mg·Cam·Bx',
       github: 'https://github.com/neoquantx/simmer',
-      live: null,
+      live: 'https://simmer-xi-three.vercel.app/',
+      preview: 'https://simmer-xi-three.vercel.app/',
       year: '2026',
-      status: 'Open source',
+      status: 'Live',
       outcome: 'Dinner decided from what is already in the fridge — in one photo.',
       problem: 'The daily "what should we eat?" needs an answer based on actual ingredients, with almost no extra shopping.',
       built: ['React PWA + FastAPI; one local Gemma 3 4B model reads the photo and writes recipes', 'Exactly 3 recipes, ranked by fewest extra items to buy', 'Pantry memory, meal slots and a recipe box — no account needed'],
       proof: ['Fridge photos never go to a paid API (runs on Ollama)', 'Free trial counted server-side: 3 meals, then Rs.99/year', 'Photo check rejects non-food images instead of inventing groceries'],
       simLabel: 'Try the recipe demo',
+      architecture: ['React PWA captures the fridge photo on-device', 'FastAPI service runs one local Gemma 3 4B model (Ollama) for vision + recipes', 'Recipes ranked by fewest extra items to buy; pantry and meal slots stored server-side', 'Free-trial count enforced server-side (3 meals, then Rs.99/year)'],
+      contribution: 'Built the PWA, API and ranking logic; chose local inference so photos never leave the machine.',
       category: 'ai product'
     },
     {
@@ -84,50 +93,52 @@ export const portfolioData = {
       built: ['Streamlit app on local Ollama Llama 3.2 — resumes stay on the machine', 'Roast, 4-second test, 0-100 rejection-risk score and JD keyword gaps', 'AI rewrite per section plus predicted interview questions'],
       proof: ['Section-by-section scores with Plotly charts', 'JD match shows the exact missing ATS keywords', 'Optional voice roast (ElevenLabs TTS)'],
       simLabel: 'Try the roast demo',
+      architecture: ['Streamlit app parses the resume (ATS-style sections and keywords)', 'Local Ollama Llama 3.2 generates roast, rewrite and interview questions', 'Deterministic scoring combines section checks with JD keyword gaps', 'Plotly charts present section scores; optional ElevenLabs voice roast'],
+      contribution: 'Built the parser, scoring and JD-match logic; resumes stay on the local machine by design.',
       category: 'ai tool'
     }
   ],
   skills: [
     // Frontend
-    { name: 'HTML/CSS', category: 'Frontend', level: 90 },
-    { name: 'JavaScript', category: 'Frontend', level: 90 },
-    { name: 'React.js', category: 'Frontend', level: 85 },
-    { name: 'Tailwind CSS', category: 'Frontend', level: 85 },
+    { name: 'HTML/CSS', category: 'Frontend' },
+    { name: 'JavaScript', category: 'Frontend' },
+    { name: 'React.js', category: 'Frontend' },
+    { name: 'Tailwind CSS', category: 'Frontend' },
 
     // Backend
-    { name: 'Node.js', category: 'Backend', level: 80 },
-    { name: 'Express.js', category: 'Backend', level: 80 },
-    { name: 'REST APIs', category: 'Backend', level: 80 },
+    { name: 'Node.js', category: 'Backend' },
+    { name: 'Express.js', category: 'Backend' },
+    { name: 'REST APIs', category: 'Backend' },
 
     // Machine Learning & AI
-    { name: 'Python', category: 'ML & AI', level: 75 },
-    { name: 'PyTorch', category: 'ML & AI', level: 60 },
-    { name: 'Scikit-learn', category: 'ML & AI', level: 55 },
-    { name: 'Neural Networks', category: 'ML & AI', level: 55 },
-    { name: 'Computer Vision', category: 'ML & AI', level: 50 },
-    { name: 'Model Training', category: 'ML & AI', level: 55 },
+    { name: 'Python', category: 'ML & AI' },
+    { name: 'PyTorch', category: 'ML & AI' },
+    { name: 'Scikit-learn', category: 'ML & AI' },
+    { name: 'Neural Networks', category: 'ML & AI' },
+    { name: 'Computer Vision', category: 'ML & AI' },
+    { name: 'Model Training', category: 'ML & AI' },
 
     // Mobile Development
-    { name: 'React Native', category: 'Mobile', level: 70 },
-    { name: 'Expo', category: 'Mobile', level: 65 },
-    { name: 'Mobile UI/UX', category: 'Mobile', level: 65 },
+    { name: 'React Native', category: 'Mobile' },
+    { name: 'Expo', category: 'Mobile' },
+    { name: 'Mobile UI/UX', category: 'Mobile' },
 
     // Databases & Cloud
-    { name: 'MongoDB', category: 'Cloud & DB', level: 75 },
-    { name: 'Firebase', category: 'Cloud & DB', level: 75 },
-    { name: 'SQL', category: 'Cloud & DB', level: 70 },
-    { name: 'Supabase', category: 'Cloud & DB', level: 50 },
+    { name: 'MongoDB', category: 'Cloud & DB' },
+    { name: 'Firebase', category: 'Cloud & DB' },
+    { name: 'SQL', category: 'Cloud & DB' },
+    { name: 'Supabase', category: 'Cloud & DB' },
 
     // DevOps & Deployment
-    { name: 'Git/GitHub', category: 'DevOps', level: 85 },
-    { name: 'CI/CD Pipelines', category: 'DevOps', level: 55 },
-    { name: 'Docker', category: 'DevOps', level: 45 },
+    { name: 'Git/GitHub', category: 'DevOps' },
+    { name: 'CI/CD Pipelines', category: 'DevOps' },
+    { name: 'Docker', category: 'DevOps' },
 
     // Core Engineering
-    { name: 'Java', category: 'Core', level: 85 },
-    { name: 'C', category: 'Core', level: 70 },
-    { name: 'DSA', category: 'Core', level: 75 },
-    { name: 'OS Concepts', category: 'Core', level: 65 },
+    { name: 'Java', category: 'Core' },
+    { name: 'C', category: 'Core' },
+    { name: 'DSA', category: 'Core' },
+    { name: 'OS Concepts', category: 'Core' },
   ],
   timeline: [
     { year: '2026', event: 'Hacktoberfest 2026 Completionist++', description: '1 of 503 out of 115,385 participants, MLH x DEV (Oct 11, 2026) — 27 of 29 stickers', type: 'achievement' },
@@ -147,12 +158,10 @@ export const portfolioData = {
     { year: '2025', event: 'Lead Coordinator — Cultura', description: 'Led RARE Club Events at Annual Techno-Cultural Fest', type: 'leadership' },
     { year: '2024', event: 'Java Basics — MindLuster', description: 'Java Basics for Beginners, 75 hours, MindLuster (Dec 2, 2024)', type: 'certification' },
     { year: '2024', event: 'Internal SIH — Preliminary Round', description: 'Internal hackathon preliminary for SIH 2024, CMRIT (Sep 5, 2024)', type: 'achievement' },
-    { year: '2024', event: 'BGMI — SAMBHRAM 24 (RVITM)', description: 'BGMI participation with team, RV Institute of Technology and Management (May 29, 2024)', type: 'achievement' },
     { year: '2024', event: 'RARE Club Technical Team', description: 'Technical Team Member at CMRIT', type: 'activity' },
     { year: '2023', event: 'Complete Python Developer — Udemy', description: 'Complete Python Developer 2023: Zero to Mastery, 31 hours, Udemy (Dec 27, 2023)', type: 'certification' },
     { year: '2023', event: 'Started B.E. in CSE', description: 'CMR Institute of Technology, Bengaluru — CGPA: 8.43', type: 'education' },
     { year: '2022', event: '12th Grade — 90.2%', description: 'Vanita Public School, Varanasi', type: 'education' },
-    { year: '2020', event: '10th Grade — 88.8%', description: 'Sant Atulanand Residential Academy, Varanasi', type: 'education' }
   ],
   certifications: [
     { name: 'Hacktoberfest 2026 Completionist++', issuer: 'Hacktoberfest (MLH x DEV)', date: 'October 2026', file: '/certificates/hacktoberfest-2026-completionist-plus-plus-certificate-2026.png' },
@@ -343,16 +352,6 @@ export const portfolioData = {
       tags: ['Problem Solving', 'Teamwork', 'Innovation'],
       certificate_url: '/certificates/Internal SIH Certificates 2024.png',
       date: 'September 2024'
-    },
-    {
-      id: 'bgmi-sambhram-2024',
-      category: 'beyond',
-      title: 'BGMI — SAMBHRAM 24 (RVITM)',
-      role: 'Participant',
-      description: 'BGMI participation with team at RV Institute of Technology and Management as part of SAMBHRAM 24 (May 29, 2024).',
-      tags: ['Teamwork', 'College Fest'],
-      certificate_url: '/certificates/BGMI-SAMBHRAM24.png',
-      date: 'May 2024'
     },
     {
       id: 'python-udemy-2023',
