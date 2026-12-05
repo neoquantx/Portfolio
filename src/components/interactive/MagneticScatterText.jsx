@@ -28,7 +28,7 @@ export const MagneticScatterText = ({
     }
   }, [isHovering, controls]);
 
-  const letters = text.split('');
+  const words = text.split(' ');
 
   // Deterministic random for consistent scattering based on index
   const getRandom = (index) => {
@@ -39,62 +39,69 @@ export const MagneticScatterText = ({
     return { x, y, rotate };
   };
 
+  let charCounter = 0;
+
   return (
     <motion.div
-      className={cn('flex flex-wrap justify-center cursor-default select-none', className)}
+      className={cn('flex flex-wrap justify-center gap-x-[0.28em] gap-y-1 cursor-default select-none', className)}
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
       onTouchStart={() => setIsHovering(true)}
       onTouchEnd={() => setIsHovering(false)}
       onTouchCancel={() => setIsHovering(false)}
     >
-      {letters.map((letter, index) => {
-        const randoms = getRandom(index);
-        return (
-          <motion.span
-            key={index}
-            className={letterClassName || 'inline-block font-sans font-bold text-black dark:text-white'}
-            initial="hidden"
-            animate={controls}
-            variants={{
-              hidden: {
-                x: randoms.x * 5,
-                y: randoms.y * 5,
-                rotate: randoms.rotate,
-                opacity: 0,
-                scale: 0.5,
-              },
-              visible: {
-                x: 0,
-                y: 0,
-                rotate: 0,
-                opacity: 1,
-                scale: 1,
-                transition: {
-                  type: 'spring',
-                  damping: 12,
-                  stiffness: 80,
-                  mass: 0.8,
-                  delay: index * 0.02,
-                },
-              },
-              scatter: {
-                x: randoms.x * 0.5, // Slight scatter on hover
-                y: randoms.y * 0.5,
-                rotate: randoms.rotate * 0.2,
-                scale: 1.1,
-                transition: {
-                  type: 'spring',
-                  damping: 15,
-                  stiffness: 200,
-                },
-              },
-            }}
-          >
-            {letter === ' ' ? ' ' : letter}
-          </motion.span>
-        );
-      })}
+      {words.map((word, wIndex) => (
+        <span key={wIndex} className="inline-flex whitespace-nowrap">
+          {word.split('').map((letter) => {
+            const index = charCounter++;
+            const randoms = getRandom(index);
+            return (
+              <motion.span
+                key={index}
+                className={letterClassName || 'inline-block font-sans font-bold text-black dark:text-white'}
+                initial="hidden"
+                animate={controls}
+                variants={{
+                  hidden: {
+                    x: randoms.x * 5,
+                    y: randoms.y * 5,
+                    rotate: randoms.rotate,
+                    opacity: 0,
+                    scale: 0.5,
+                  },
+                  visible: {
+                    x: 0,
+                    y: 0,
+                    rotate: 0,
+                    opacity: 1,
+                    scale: 1,
+                    transition: {
+                      type: 'spring',
+                      damping: 12,
+                      stiffness: 80,
+                      mass: 0.8,
+                      delay: index * 0.02,
+                    },
+                  },
+                  scatter: {
+                    x: randoms.x * 0.5, // Slight scatter on hover
+                    y: randoms.y * 0.5,
+                    rotate: randoms.rotate * 0.2,
+                    scale: 1.1,
+                    transition: {
+                      type: 'spring',
+                      damping: 15,
+                      stiffness: 200,
+                    },
+                  },
+                }}
+              >
+                {letter}
+              </motion.span>
+            );
+          })}
+        </span>
+      ))}
     </motion.div>
   );
 };
