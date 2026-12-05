@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, useSpring } from 'framer-motion';
+import { motion, useSpring } from 'motion/react';
 
 const Cursor = () => {
   const [isHovering, setIsHovering] = useState(false);
