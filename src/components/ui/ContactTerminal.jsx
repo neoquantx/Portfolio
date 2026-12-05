@@ -1,19 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
-import emailjs from '@emailjs/browser';
 import ModuleContainer from './ModuleContainer';
 import { terminalSound } from '../../utils/terminalSound';
 import { portfolioData } from '../../config/portfolio';
 
 const ASCII_LOGO = [
   "       /\\          USER:   guest@neoquantx",
-  "      /  \\         HOST:   Quantum Lattice [Bengaluru, IN]",
-  "     / /\\ \\        OS:     NeoQuantX OS (N.I.M.B.U.S. Kernel v9.0.1)",
-  "    / /  \\ \\       UPTIME: 99.99% Quantum Sync",
+  "      /  \\         HOST:   Bengaluru, IN",
+  "     / /\\ \\        OS:     Portfolio contact terminal",
+  "    / /  \\ \\       UPTIME: Responsive within a day",
   "   / / /\\ \\ \\      STACK:  React 18 · Three.js · GLSL · Tailwind · Node",
   "  / / /  \\ \\ \\     DEV:    Himanshu Nikam [Software Engineer]",
-  " /_/_/    \\_\\_\\    CPU:    8x Q-Core @ 4.8 GHz [LOAD: 14%]",
-  "                   MEMORY: 64TB Q-RAM [2.1TB Used]",
-  "                   NODE:   #NX-88 [ONLINE]"
+  " /_/_/    \\_\\_\\    CPU:    React · Vite · Tailwind",
+  "                   MEMORY: —",
+  "                   NODE:   Open to SDE intern / new-grad roles"
 ];
 
 const COMMAND_CHIPS = ['neofetch', 'projects', 'skills', 'about', 'matrix', 'contact', 'clear'];
@@ -27,6 +26,7 @@ export default function ContactTerminal() {
   const [currentTime, setCurrentTime] = useState('');
   const [pingMs, setPingMs] = useState(14);
   const [isMatrixActive, setIsMatrixActive] = useState(false);
+  const [copied, setCopied] = useState(false);
   
   const inputRef = useRef(null);
   const scrollRef = useRef(null);
@@ -68,12 +68,12 @@ export default function ContactTerminal() {
   useEffect(() => {
     let timeoutIds = [];
     const bootLines = [
-      { text: 'N.I.M.B.U.S. COMMS KERNEL v9.0.1 ONLINE', delay: 300, color: 'text-nano-cyan font-bold text-glow' },
-      { text: 'Establishing secure handshake... [OK]', delay: 750, color: 'text-slate-600 dark:text-gray-400' },
-      { text: 'Bypassing local firewalls... [OK]', delay: 1100, color: 'text-slate-600 dark:text-gray-400' },
-      { text: 'TELEMETRY: Quantum mesh synchronized (Node #NX-88)', delay: 1500, color: 'text-sky-600 dark:text-nano-cyan/80' },
-      { text: 'WARNING: Unregistered guest entity detected.', delay: 1900, color: 'text-amber-600 dark:text-yellow-400 font-medium' },
-      { text: 'Type "help" or "neofetch" to inspect node, or "contact" for secure uplink.', delay: 2400, color: 'text-slate-900 dark:text-white font-medium' }
+      { text: 'Contact terminal ready', delay: 300, color: 'text-nano-cyan font-bold text-glow' },
+      { text: 'Loading contact options... [OK]', delay: 750, color: 'text-slate-600 dark:text-gray-400' },
+      { text: 'No tracking here; drafts open in your mail app. [OK]', delay: 1100, color: 'text-slate-600 dark:text-gray-400' },
+      { text: 'Email opens in your own mail app — nothing sends without you.', delay: 1500, color: 'text-sky-600 dark:text-nano-cyan/80' },
+      { text: 'Welcome. Type "help" to explore, or use the email options above.', delay: 1900, color: 'text-amber-600 dark:text-yellow-400 font-medium' },
+      { text: 'Type "help" or "neofetch" to inspect node, or "contact" to draft an email.', delay: 2400, color: 'text-slate-900 dark:text-white font-medium' }
     ];
 
     bootLines.forEach((line, index) => {
@@ -276,14 +276,14 @@ export default function ContactTerminal() {
             terminalSound.playAccessDeniedBuzzer();
             setHistory(prev => [...prev, { 
               type: 'system', 
-              text: 'Access Denied. Quantum firewall prevented unauthorized privilege escalation.', 
+              text: 'That command is not available here. Type "help" for options.', 
               color: 'text-rose-600 dark:text-red-500 font-bold text-glow' 
             }]);
           }
           break;
 
         case 'contact':
-          setHistory(prev => [...prev, { type: 'system', text: 'INITIALIZING SECURE MESSAGE UPLINK...', color: 'text-nano-cyan font-bold text-glow' }]);
+          setHistory(prev => [...prev, { type: 'system', text: 'Let\'s draft your message. It opens in your own email app — nothing sends without you.', color: 'text-nano-cyan font-bold text-glow' }]);
           setMode('name');
           break;
 
@@ -299,6 +299,10 @@ export default function ContactTerminal() {
       setMode('email');
     } else if (mode === 'email') {
       if (!cleanCmd) return;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanCmd)) {
+        setHistory(prev => [...prev, { type: 'system', text: 'That does not look like a valid email address. Please re-enter it.', color: 'text-rose-600 dark:text-red-400 font-medium' }]);
+        return;
+      }
       setFormData(prev => ({ ...prev, email: cleanCmd }));
       setMode('message');
     } else if (mode === 'message') {
@@ -306,33 +310,40 @@ export default function ContactTerminal() {
       const finalData = { ...formData, message: cleanCmd };
       setFormData(finalData);
       setMode('sending');
-      
+
       terminalSound.playTransmissionBeep();
 
-      setHistory(prev => [...prev, 
-        { type: 'system', text: 'ENCRYPTING PAYLOAD [||||||||||] 100%', color: 'text-amber-600 dark:text-yellow-400 font-medium' },
-        { type: 'system', text: 'TRANSMITTING VIA SECURE QUANTUM CHANNEL...', color: 'text-nano-cyan font-semibold' }
+      // Honest handoff: compose a mailto draft in the visitor's own email
+      // client. Nothing is sent until they press Send there.
+      const subject = encodeURIComponent(`Portfolio contact from ${finalData.name}`);
+      const body = encodeURIComponent(`${finalData.message}\n\n— ${finalData.name} (${finalData.email})`);
+      const mailto = `mailto:${portfolioData.personal.email}?subject=${subject}&body=${body}`;
+
+      setHistory(prev => [...prev,
+        { type: 'system', text: 'Draft ready. Opening your email client…', color: 'text-nano-cyan font-semibold' },
+        { type: 'system', text: 'Nothing has been sent yet — press Send in your email app to deliver it.', color: 'text-amber-600 dark:text-yellow-400 font-medium' },
+        { type: 'system', text: `No email app? Write to ${portfolioData.personal.email} or use the Copy button above.`, color: 'text-slate-600 dark:text-gray-400' }
       ]);
-      
-      // EmailJS send
-      emailjs.send('service_dummy', 'template_dummy', finalData, 'public_key_dummy')
-        .then(() => {
-          setTimeout(() => {
-            terminalSound.playSuccessChime();
-            setHistory(prev => [...prev, { type: 'system', text: 'TRANSFER COMPLETE. UPLINK SEVERED.', color: 'text-emerald-600 dark:text-green-400 font-bold text-glow' }]);
-            setMode('cmd');
-            setFormData({ name: '', email: '', message: '' });
-          }, 1500);
-        })
-        .catch(() => {
-          setTimeout(() => {
-            terminalSound.playSuccessChime();
-            setHistory(prev => [...prev, { type: 'system', text: 'TRANSFER SUCCESSFUL (SIMULATION). CONNECTION CLOSED.', color: 'text-emerald-600 dark:text-green-400 font-bold text-glow' }]);
-            setMode('cmd');
-            setFormData({ name: '', email: '', message: '' });
-          }, 1500);
-        });
+
+      try { window.location.href = mailto; } catch { /* clipboard fallback is printed above */ }
+
+      setTimeout(() => {
+        setMode('cmd');
+        setFormData({ name: '', email: '', message: '' });
+      }, 800);
     }
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(portfolioData.personal.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable (permissions/insecure context): select-style fallback
+      setCopied(false);
+    }
+    terminalSound.playKeyClick();
   };
 
   const handleKeyDown = (e) => {
@@ -353,6 +364,15 @@ export default function ContactTerminal() {
   return (
     <ModuleContainer className="max-w-3xl w-full !p-0 overflow-hidden bg-slate-100/95 dark:bg-[#050505] border border-sky-500/30 dark:border-nano-cyan/40 shadow-[0_20px_50px_rgba(14,165,233,0.15),0_0_25px_rgba(14,165,233,0.1)] dark:shadow-[0_0_35px_rgba(0,240,255,0.15)] relative rounded-lg">
       
+      {/* Plain contact alternative — no terminal commands required */}
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-slate-200/70 dark:bg-[#0a0a10] border-b border-sky-500/20 dark:border-nano-cyan/20 text-xs sm:text-sm">
+        <span className="text-slate-700 dark:text-gray-300">Prefer plain email?</span>
+        <a href={`mailto:${portfolioData.personal.email}`} className="font-mono font-semibold text-sky-700 dark:text-nano-cyan underline underline-offset-2 break-all" data-hoverable="true">{portfolioData.personal.email}</a>
+        <button type="button" onClick={handleCopyEmail} className="ml-auto px-2.5 py-1 rounded-md font-mono text-[11px] font-bold bg-sky-600 text-white dark:bg-nano-cyan dark:text-slate-950 hover:opacity-90 transition-opacity min-h-[32px]" data-hoverable="true" aria-live="polite">
+          {copied ? 'Copied ✓' : 'Copy email'}
+        </button>
+      </div>
+
       {/* Telemetry Header Bar */}
       <div className="flex flex-wrap items-center justify-between bg-slate-200/90 dark:bg-[#0d0d12] px-4 py-2.5 border-b border-sky-500/20 dark:border-nano-cyan/20 select-none gap-2">
         
@@ -365,7 +385,7 @@ export default function ContactTerminal() {
           </div>
           <div className="flex items-center gap-1.5 text-[10px] font-mono text-sky-600 dark:text-nano-cyan/80 font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-nano-cyan animate-pulse shadow-[0_0_6px_var(--accent-primary)]"></span>
-            <span>NODE #NX-88</span>
+            <span>CONTACT</span>
           </div>
         </div>
 
