@@ -3,3 +3,4 @@ dist
 .env
 .DS_Store
 stitch_light_mode_notes.txt
+.env.local
