@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#020617"/>
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="#0B1220" stroke="rgba(148,163,184,0.35)"/>
+  <text x="96" y="240" font-family="Arial, sans-serif" font-size="72" font-weight="700" fill="#F8FAFC">Himanshu Nikam</text>
+  <text x="96" y="310" font-family="Arial, sans-serif" font-size="34" fill="#22D3EE">Software Engineer</text>
+  <text x="96" y="380" font-family="Arial, sans-serif" font-size="26" fill="#CBD5E1">Final-year CSE student building full-stack and AI products.</text>
+  <text x="96" y="500" font-family="monospace" font-size="22" fill="#94A3B8">Bengaluru, India · CMR Institute of Technology</text>
+</svg>

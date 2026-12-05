@@ -1,20 +1,36 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0a0f" />
+    <script>
+      // Apply stored/system theme before first paint to avoid a dark->light flash.
+      try {
+        var stored = localStorage.getItem('nano-theme');
+        var dark = stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+      } catch (e) { document.documentElement.classList.add('dark'); }
+    </script>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     
-    <title>Himanshu Nikam | Software Engineer</title>
-    <meta name="description" content="Portfolio of Himanshu Nikam - Software Engineer building the future, one line of code at a time." />
-    <meta property="og:title" content="Himanshu Nikam | Software Engineer" />
-    <meta property="og:description" content="Portfolio of Himanshu Nikam - Software Engineer" />
+    <title>Himanshu Nikam — Software Engineer (Final-Year CSE)</title>
+    <meta name="description" content="Portfolio of Himanshu Nikam, final-year CSE student in Bengaluru building full-stack and AI products. Selected work, live demos, achievements and contact." />
+    <meta property="og:title" content="Himanshu Nikam — Software Engineer" />
+    <meta property="og:description" content="Final-year CSE student building full-stack and AI products. Selected work with live demos." />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Himanshu Nikam — Software Engineer" />
+    <meta name="twitter:description" content="Final-year CSE student building full-stack and AI products. Selected work with live demos." />
+    <meta name="twitter:image" content="/og.svg" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"Person","name":"Himanshu Nikam","jobTitle":"Software Engineer","address":{"@type":"PostalAddress","addressLocality":"Bengaluru","addressCountry":"IN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"CMR Institute of Technology"},"sameAs":["https://github.com/neoquantx","https://www.linkedin.com/in/himanshu-nikam-2aa40b247/"]}
+    </script>
   </head>
   <body>
     <div id="root"></div>
