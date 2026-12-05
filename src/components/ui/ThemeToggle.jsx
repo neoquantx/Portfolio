@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
 import { Sun, Moon } from 'lucide-react';
 
@@ -8,12 +8,14 @@ export default function ThemeToggle() {
 
   return (
     <motion.button
+      type="button"
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 2, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ delay: 0.25, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       onClick={toggleTheme}
-      className="fixed top-3 right-3 sm:top-6 sm:right-6 z-50 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg module-glass hover:scale-105 transition-transform"
-      aria-label="Toggle Theme"
+      className="fixed top-2.5 right-2.5 sm:top-5 sm:right-6 z-50 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg module-glass hover:scale-105 transition-transform"
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      data-hoverable="true"
     >
       <motion.div
         initial={false}

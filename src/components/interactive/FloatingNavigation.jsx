@@ -174,7 +174,7 @@ export default function FloatingNavigation({
   return (
     <div className={cn('fixed bottom-8 left-1/2 z-50 -translate-x-1/2', className)}>
       <div
-        className="flex items-center gap-2 rounded-full border border-neutral-200 bg-white/50 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl transition-all duration-300 hover:shadow-[0_8px_40px_rgba(0,0,0,0.2)] dark:border-white/10 dark:bg-neutral-900/50"
+        className="flex items-center gap-1 sm:gap-2 rounded-full border border-neutral-200 bg-white/50 p-1.5 sm:p-2 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl transition-all duration-300 hover:shadow-[0_8px_40px_rgba(0,0,0,0.2)] dark:border-white/10 dark:bg-neutral-900/50"
         role="tablist"
       >
         {items.map((item, index) => {
@@ -193,7 +193,7 @@ export default function FloatingNavigation({
               onMouseLeave={() => setHoveredTab(null)}
               onTouchStart={() => setHoveredTab(null)}
               className={cn(
-                'relative flex h-12 w-12 appearance-none items-center justify-center rounded-full border-none bg-transparent p-0 text-[0px] leading-none transition-colors duration-300 outline-none select-none focus:outline-none focus-visible:ring-0 focus-visible:outline-none',
+                'relative flex h-9 w-9 sm:h-12 sm:w-12 appearance-none items-center justify-center rounded-full border-none bg-transparent p-0 text-[0px] leading-none transition-colors duration-300 outline-none select-none focus:outline-none',
                 isActive
                   ? 'text-white'
                   : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
@@ -228,7 +228,7 @@ export default function FloatingNavigation({
               {/* Icon layer with unique animations */}
               <motion.span
                 className={cn(
-                  'relative z-10 block',
+                  'relative z-10 block [&>svg]:h-4 [&>svg]:w-4 sm:[&>svg]:h-5 sm:[&>svg]:w-5',
                   isActive ? 'text-white dark:text-black' : 'text-neutral-600 dark:text-neutral-400'
                 )}
                 variants={iconVariants[item.id] || iconVariants.home}
