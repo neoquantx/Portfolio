@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { terminalSound } from '../../utils/terminalSound';
 
 const SoundToggle = () => {
-  const [isAudioActive, setIsAudioActive] = useState(false);
+  const [isAudioActive, setIsAudioActive] = useState(() => { try { return localStorage.getItem('nano-sound') === 'on'; } catch { return false; } });
   const [isHovered, setIsHovered] = useState(false);
 
   const handleToggle = (e) => {
@@ -15,7 +15,7 @@ const SoundToggle = () => {
   };
 
   return (
-    <div className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3">
+    <div className="fixed z-40 flex items-center gap-3" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))", right: "max(0.75rem, env(safe-area-inset-right))" }}>
       {/* Mini HUD Info Tag on Hover */}
       {isHovered && (
         <motion.div
@@ -29,20 +29,19 @@ const SoundToggle = () => {
       )}
 
       <motion.button
+        type="button"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={handleToggle}
-        onMouseEnter={() => {
-          setIsHovered(true);
-          terminalSound.playHoverTick();
-        }}
+        onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`p-3.5 rounded-xl module-glass border transition-all duration-300 shadow-2xl flex items-center justify-center relative overflow-hidden group ${
+        className={`p-2.5 sm:p-3.5 rounded-xl module-glass border transition-all duration-300 shadow-2xl flex items-center justify-center relative overflow-hidden group ${
           isAudioActive 
             ? 'border-nano-cyan/60 shadow-[0_0_20px_rgba(0,240,255,0.3)] text-nano-cyan' 
-            : 'border-white/10 text-text-secondary hover:border-white/30'
+            : 'border-slate-300 dark:border-white/10 text-text-secondary hover:border-slate-400 dark:hover:border-white/30'
         }`}
-        aria-label="Toggle Sound and Ambient Cyber Drone"
+        aria-label={isAudioActive ? 'Mute sound effects' : 'Enable sound effects'}
+        aria-pressed={isAudioActive}
         data-hoverable="true"
       >
         {/* Active Animated Audio Bars Indicator */}

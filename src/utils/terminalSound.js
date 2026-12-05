@@ -4,7 +4,8 @@
 class TerminalSoundSynthesizer {
   constructor() {
     this.ctx = null;
-    this.isEnabled = true;
+    // Muted by default. Sound only after explicit opt-in; choice persists.
+    try { this.isEnabled = localStorage.getItem('nano-sound') === 'on'; } catch { this.isEnabled = false; }
     this.isDroneActive = false;
     this.droneGain = null;
     this.droneOscs = [];
@@ -46,12 +47,8 @@ class TerminalSoundSynthesizer {
       this.isEnabled = !this.isEnabled;
     }
 
-    if (this.isEnabled) {
-      this.playBootBleep(2);
-      this.startAmbientDrone();
-    } else {
-      this.stopAmbientDrone();
-    }
+    try { localStorage.setItem('nano-sound', this.isEnabled ? 'on' : 'off'); } catch { /* private mode */ }
+    if (!this.isEnabled) this.stopAmbientDrone();
     return this.isEnabled;
   }
 
