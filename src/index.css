@@ -1,23 +1,29 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-bg-primary: var(--bg-primary);
   --color-bg-secondary: var(--bg-secondary);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
-  
+  --color-text-muted: var(--text-muted);
+  --color-surface-card: var(--surface-card);
+  --color-surface-elevated: var(--surface-elevated);
+
   --color-nano-void: var(--bg-primary);
   --color-nano-cyan: var(--accent-primary);
   --color-nano-purple: var(--accent-secondary);
   --color-nano-orange: var(--accent-tertiary);
-  
+  --color-nano-muted: var(--text-muted);
+
   --font-space: "Space Grotesk", sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
   --font-inter: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   --animate-scanline: scanline 2s linear infinite;
   --animate-glitch: glitch 0.2s cubic-bezier(.25, .46, .45, .94) both infinite;
-  --animate-pulse-fast: pulse-fast 0.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 
   @keyframes scanline {
     0% { transform: translateY(-100%); }
@@ -25,17 +31,12 @@
   }
 
   @keyframes glitch {
-    0% { transform: translate(0) }
-    20% { transform: translate(-2px, 1px) }
-    40% { transform: translate(-1px, -1px) }
-    60% { transform: translate(2px, 1px) }
-    80% { transform: translate(1px, -2px) }
-    100% { transform: translate(0) }
-  }
-
-  @keyframes pulse-fast {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.8; }
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 1px); }
+    40% { transform: translate(-1px, -1px); }
+    60% { transform: translate(2px, 1px); }
+    80% { transform: translate(1px, -2px); }
+    100% { transform: translate(0); }
   }
 }
 
@@ -43,19 +44,26 @@
   /* LIGHT MODE (Stark Clinical Lab) */
   --bg-primary: #e2e8f0; /* Slate 200 - contrast for white glass */
   --bg-secondary: #f8fafc; /* Slate 50 */
+  --surface-card: #ffffff;
+  --surface-elevated: #f8fafc;
   --text-primary: #0f172a; /* Slate 900 */
   --text-secondary: #334155; /* Slate 700 */
-  
+  --text-muted: #475569; /* Slate 600 - accessible contrast on light surfaces */
+  --border: #cbd5e1;
+  --success: #047857;
+  --warning: #b45309;
+  --error: #be123c;
+
   /* Ocean Blue accents */
   --accent-primary: #0ea5e9; /* Sky 500 */
   --accent-secondary: #0284c7; /* Sky 600 */
   --accent-tertiary: #3b82f6; /* Blue 500 */
-  
+
   --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.9) 100%);
   --glass-border: rgba(14, 165, 233, 0.35); /* Ocean blue tinted border */
   --glass-shadow: 0 20px 40px -10px rgba(14, 165, 233, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
   --glass-glow: 0 0 20px rgba(14, 165, 233, 0.2);
-  
+
   background-color: var(--bg-primary);
   color: var(--text-primary);
   transition: background-color 0.5s ease, color 0.5s ease;
@@ -64,29 +72,34 @@
 :root.dark {
   /* DARK MODE (Bleeding Edge HUD) */
   --bg-primary: #020617; /* Deep Void */
-  --bg-secondary: #0f172a; 
-  --text-primary: #f8fafc; 
-  --text-secondary: #94a3b8; 
-  
+  --bg-secondary: #0f172a;
+  --surface-card: #0b1220;
+  --surface-elevated: #111c30;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #94a3b8;
+  --border: rgba(148, 163, 184, 0.2);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --error: #fb7185;
+
   /* Plasma accents */
   --accent-primary: #00f0ff; /* Plasma Cyan */
   --accent-secondary: #a855f7; /* Deep Purple */
   --accent-tertiary: #f97316; /* Neon Orange */
-  
+
   --glass-bg: rgba(2, 6, 23, 0.88); /* Rich slate-950 background for crystal clear text readability */
   --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-shadow: 0 30px 60px -15px rgba(0,0,0,0.7);
+  --glass-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.7);
   --glass-glow: 0 0 20px rgba(0, 240, 255, 0.2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scan-line-overlay { animation: none !important; }
 }
 
 body {
   margin: 0;
   padding: 0;
   font-family: var(--font-space);
+  font-size: 16px;
+  line-height: 1.6;
   overflow-x: hidden;
   /* auto (not none) — `none` blocks iOS bounce and feels stuck */
   overscroll-behavior-y: auto;
@@ -94,7 +107,7 @@ body {
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   /* Very subtle radial wash */
-  background-image: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.8) 0%, transparent 70%);
+  background-image: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.8) 0%, transparent 70%);
 }
 :root.dark body {
   background-image: none;
@@ -197,7 +210,7 @@ html {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,var(--dr-vignette)) 100%);
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, var(--dr-vignette)) 100%);
 }
 .dr-grain {
   position: absolute;
@@ -211,7 +224,7 @@ html {
   to { opacity: 1; }
 }
 
-/* ShitUI boot spinner: BIOS screen is always dark */
+/* Boot spinner: BIOS screen is always dark */
 .boot-spinner [class*="text-neutral-900"] {
   color: #f8fafc;
 }
@@ -219,8 +232,8 @@ html {
   color: #00f0ff;
 }
 
-/* 
-  GRID BACKGROUND 
+/*
+  GRID BACKGROUND
   Light Mode: Complex Holographic Hexagonal Grid
   Dark Mode: Subtle Square Grid
 */
@@ -243,7 +256,7 @@ html {
 }
 
 :root.dark .grid-bg {
-  background-image: 
+  background-image:
     linear-gradient(to right, rgba(0, 240, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
   background-size: 40px 40px;
@@ -278,27 +291,33 @@ html {
   100% { transform: translateY(100%); }
 }
 
-/* Premium Module Glass - optimized for 120fps hardware acceleration */
-.module-glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px) saturate(130%);
-  -webkit-backdrop-filter: blur(12px) saturate(130%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
-}
-@media (pointer: fine) {
-  .module-glass { will-change: transform, opacity; }
+/* Premium Module Glass - layered so utility overrides like ContactTerminal bg-* work */
+@layer components {
+  .module-glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px) saturate(130%);
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  @media (pointer: fine) {
+    .module-glass { will-change: transform, opacity; }
+  }
+  .module-glass:hover {
+    box-shadow: var(--glass-shadow), var(--glass-glow);
+    border-color: var(--accent-primary);
+  }
+  @media (pointer: coarse) {
+    .module-glass {
+      backdrop-filter: blur(8px) saturate(120%);
+      -webkit-backdrop-filter: blur(8px) saturate(120%);
+      box-shadow: var(--glass-shadow);
+    }
+  }
 }
 
-.module-glass:hover {
-  box-shadow: var(--glass-shadow), var(--glass-glow);
-  border-color: var(--accent-primary);
-}
-
-/* Text glow */
 @media (pointer: coarse) {
-  .module-glass { backdrop-filter: blur(8px) saturate(120%); -webkit-backdrop-filter: blur(8px) saturate(120%); box-shadow: var(--glass-shadow); }
   .grid-bg { mask-image: none; -webkit-mask-image: none; opacity: 0.7; }
 }
 
@@ -326,6 +345,25 @@ html {
 @keyframes signal-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 @keyframes signal-wave{to{stroke-dashoffset:-60}}
 @media (prefers-reduced-motion: reduce){
-  .signal-robot,.signal-robot-eye,.signal-wave-line{animation:none!important}
+  .signal-robot,.signal-robot-eye,.signal-wave-line,.scan-line-overlay{animation:none!important}
   .signal-wave-line{stroke-dashoffset:0}
 }
+
+/* Visible keyboard focus everywhere */
+:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+/* Calm by default when the user asks for stillness */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Shared interaction language used by ProjectShowcase */
+.btn-primary{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;background:var(--text-primary);color:var(--bg-primary);padding:.7rem 1.35rem;font-size:.875rem;font-weight:600;line-height:1;transition:transform .25s cubic-bezier(.16,1,.3,1),opacity .2s}
+.btn-primary:hover{transform:translateY(-1px);opacity:.92}
+.btn-primary:active{transform:translateY(0) scale(.98)}
+.btn-secondary{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;border:1px solid var(--border);color:var(--text-primary);padding:.7rem 1.35rem;font-size:.875rem;font-weight:600;line-height:1;background:transparent;transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .2s,background .2s}
+.btn-secondary:hover{transform:translateY(-1px);border-color:var(--accent-primary)}
+.btn-secondary:active{transform:translateY(0) scale(.98)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border-radius:999px;border:1px solid var(--border);color:var(--text-secondary);background:transparent;transition:color .2s,border-color .2s,transform .2s}
+.icon-btn:hover{color:var(--text-primary);border-color:var(--accent-primary)}
+.icon-btn:active{transform:scale(.94)}
+.serif-i{font-family:var(--font-serif);font-style:italic;font-weight:500}
